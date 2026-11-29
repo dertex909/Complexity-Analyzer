@@ -171,7 +171,6 @@ public class ScanCoordinator {
     }
 
     public void finishReconnaissance(ScanSession session) {
-        session.setPhase(ScanMetadata.ScanPhase.IDLE);
         session.clear();
         worldScanner.clearStopRequest();
         output.broadcast(Component.translatable("complexityanalyzer.notifier.recon_complete").withStyle(ChatFormatting.GREEN));
@@ -182,7 +181,6 @@ public class ScanCoordinator {
         worldScanner.requestStop();
         if (session != null) {
             session.invalidate();
-            session.setPhase(ScanMetadata.ScanPhase.IDLE);
             session.clear();
         }
     }

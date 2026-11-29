@@ -99,6 +99,23 @@ public class GeoAnalysisManager {
         return scanExecutor.getCurrentMspt();
     }
 
+    public boolean isScanStarting() {
+        return scanStarting.get();
+    }
+
+    public int getCountdownSeconds() {
+        int ticks = countdownTicks.get();
+        return ticks > 0 ? ticks / 20 : 0;
+    }
+
+    public ScanProfile getScheduledProfile() {
+        return scheduledProfile;
+    }
+
+    public ScanMetadata.ScanPhase getScanPhase() {
+        return database.getScanPhase();
+    }
+
     public void startInitialScanIfNeeded() {
         if (isShutdown.get()) return;
 
@@ -226,35 +243,6 @@ public class GeoAnalysisManager {
             scheduledProfile = ScanProfile.NORMAL;
             output.broadcast(Component.translatable("complexityanalyzer.geoscan.notification.scheduled_cancelled"));
         }
-    }
-
-    public Component getStatus() {
-        if (scanStarting.get()) return Component.translatable("complexityanalyzer.geoscan.status.starting");
-
-        if (isCountdownActive()) return Component.translatable("complexityanalyzer.geoscan.status.scheduled",
-                Component.translatable("complexityanalyzer.geoscan.profile." + scheduledProfile.commandName),
-                countdownTicks.get() / 20);
-
-        var phase = database.getScanPhase();
-
-        return switch (phase) {
-            case IDLE -> Component.translatable("complexityanalyzer.geoscan.status.idle");
-            case RECONNAISSANCE -> {
-                var session = coordinator.getCurrentSession();
-                if (session != null && session.isValid()) {
-                    var status = Component.translatable("complexityanalyzer.geoscan.status.phase1", session.getStatusString());
-                    if (scanExecutor.isThrottled()) {
-                        float mspt = scanExecutor.getCurrentMspt();
-                        yield status.append(Component.translatable("complexityanalyzer.geoscan.status.paused_mspt", mspt));
-                    }
-                    yield status;
-                } else {
-                    yield Component.translatable("complexityanalyzer.geoscan.status.recon_no_session");
-                }
-            }
-            case REFINING -> Component.translatable("complexityanalyzer.geoscan.status.phase2");
-            case COMPLETE -> Component.translatable("complexityanalyzer.geoscan.status.complete");
-        };
     }
 
     public boolean isScanning() {

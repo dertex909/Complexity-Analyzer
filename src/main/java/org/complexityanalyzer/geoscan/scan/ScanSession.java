@@ -26,7 +26,6 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.resources.ResourceLocation;
 import org.complexityanalyzer.geoscan.config.ScanConfig.ScanProfile;
-import org.complexityanalyzer.geoscan.data.ScanMetadata;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -45,7 +44,6 @@ public class ScanSession {
     private final AtomicInteger totalChunksFound = new AtomicInteger(0);
     private final Object2ObjectOpenHashMap<ResourceLocation, LongOpenHashSet> attemptedChunksByDimension = new Object2ObjectOpenHashMap<>();
     private final ConcurrentHashMap<BiomeKey, AtomicInteger> remainingNeeds = new ConcurrentHashMap<>();
-    private volatile ScanMetadata.ScanPhase phase = ScanMetadata.ScanPhase.RECONNAISSANCE;
 
     public ScanSession(long sessionId, ScanProfile profile, int chunksPerBiome) {
         this.sessionId = sessionId;
@@ -114,10 +112,6 @@ public class ScanSession {
         active.set(false);
     }
 
-    public void setPhase(ScanMetadata.ScanPhase phase) {
-        this.phase = phase;
-    }
-
     public void setBiomeNeed(ResourceLocation dim, ResourceLocation biome, int needed) {
         remainingNeeds.put(new BiomeKey(dim, biome), new AtomicInteger(needed));
     }
@@ -168,16 +162,6 @@ public class ScanSession {
         return false;
     }
 
-    public int countCompletedBiomes() {
-        int completed = 0;
-        for (var remaining : remainingNeeds.values()) if (remaining.get() <= 0) completed++;
-        return completed;
-    }
-
-    public int countTotalBiomes() {
-        return remainingNeeds.size();
-    }
-
     public boolean tryMarkChunkPacked(ResourceLocation dim, long packedPos) {
         var set = attemptedChunksByDimension.computeIfAbsent(dim, k -> new LongOpenHashSet());
         return set.add(packedPos);
@@ -189,17 +173,6 @@ public class ScanSession {
             var it = entry.getValue().iterator();
             while (it.hasNext()) set.add(it.nextLong());
         }
-    }
-
-    public String getStatusString() {
-        return switch (phase) {
-            case IDLE -> "Idle";
-            case RECONNAISSANCE -> "%s scan - %d/%d biomes (%d/%d chunks)".formatted(
-                    profile.name(), countCompletedBiomes(), countTotalBiomes(),
-                    totalChunksFound.get(), getTotalChunksNeeded());
-            case REFINING -> "Refining data...";
-            case COMPLETE -> "Complete";
-        };
     }
 
     public void clear() {

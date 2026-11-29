@@ -28,13 +28,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import org.complexityanalyzer.command.util.OutputManager;
 import org.complexityanalyzer.command.util.SharedSuggestions;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.geoscan.GeoAnalysisManager;
 import org.complexityanalyzer.geoscan.config.ScanConfig.ScanProfile;
+import org.complexityanalyzer.geoscan.data.ScanMetadata.ScanPhase;
 import org.complexityanalyzer.geoscan.scan.ScanSession;
 import org.complexityanalyzer.util.FormatUtils;
 import org.jetbrains.annotations.Nullable;
@@ -212,7 +212,6 @@ public final class GeoScanCommands {
         return 1;
     }
 
-    @Deprecated // TODO: replace key check with manager.isComplete()
     private static int executeStatus(CommandSourceStack source, OutputManager output, GeoAnalysisManager manager) {
         output.sendEmptyLine(source);
         output.sendHeader(source, "📊", "complexityanalyzer.command.geoscan.status_header", GOLD);
@@ -221,17 +220,32 @@ public final class GeoScanCommands {
         var session = manager.getCurrentSession();
         if (session != null && session.isValid()) {
             renderActiveStatus(output, source, manager, session);
+        } else if (manager.isScanStarting()) {
+            output.sendStatusLine(source, "⏳", Component.translatable("complexityanalyzer.geoscan.status.starting"), YELLOW);
         } else if (manager.isCountdownActive()) {
-            output.sendStatusLine(source, "⏳", manager.getStatus(), YELLOW);
+            var profileName = Component.translatable("complexityanalyzer.geoscan.profile." + manager.getScheduledProfile().commandName);
+            var status = Component.translatable("complexityanalyzer.geoscan.status.scheduled", profileName, manager.getCountdownSeconds());
+            output.sendStatusLine(source, "⏳", status, YELLOW);
         } else {
-            var statusComponent = manager.getStatus();
-            boolean isComplete = statusComponent.getContents() instanceof TranslatableContents tc && "complexityanalyzer.geoscan.status.complete".equals(tc.getKey());
-            output.sendStatusLine(source, isComplete ? "✓" : "💤", statusComponent, isComplete ? GREEN : GRAY);
+            renderPhaseStatus(output, source, manager.getScanPhase());
         }
 
         output.sendEmptyLine(source);
         output.sendFooter(source);
         return 1;
+    }
+
+    private static void renderPhaseStatus(OutputManager output, CommandSourceStack source, ScanPhase phase) {
+        switch (phase) {
+            case IDLE -> output.sendStatusLine(source, "💤",
+                    Component.translatable("complexityanalyzer.geoscan.status.idle"), GRAY);
+            case RECONNAISSANCE -> output.sendStatusLine(source, "⏳",
+                    Component.translatable("complexityanalyzer.geoscan.status.recon_no_session"), YELLOW);
+            case REFINING -> output.sendStatusLine(source, "⏳",
+                    Component.translatable("complexityanalyzer.geoscan.status.phase2"), AQUA);
+            case COMPLETE -> output.sendStatusLine(source, "✓",
+                    Component.translatable("complexityanalyzer.geoscan.status.complete"), GREEN);
+        }
     }
 
     private static void renderActiveStatus(OutputManager output, CommandSourceStack source,

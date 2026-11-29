@@ -32,6 +32,7 @@ import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.export.format.ExportData.ItemData;
 import org.complexityanalyzer.export.format.ExportData.MobData;
 import org.complexityanalyzer.export.format.ExportData.SourceData;
+import org.complexityanalyzer.geoscan.task.ScanTask;
 import org.complexityanalyzer.network.web.pack.WebTabManifest;
 import org.complexityanalyzer.resource.IResourceSource;
 import org.complexityanalyzer.resource.data.BaseResourceData;
@@ -42,14 +43,17 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
 public final class ComplexityComparators {
+    public static final Comparator<ResourceLocation> RESOURCE_LOCATION_COMPARATOR = Comparator.nullsFirst(ResourceLocation::compareTo);
     public static final Comparator<ItemStack> ITEM_STACK_BY_ID_AND_DATA = Comparator.comparing((ItemStack stack) -> GameRegistryManager.getItemId(stack.getItem())).thenComparing(ItemStackIdentity::dataKey);
+    public static final Comparator<ItemStack> ITEM_STACK_BY_ID = Comparator.comparing(stack -> GameRegistryManager.getItemId(stack.getItem()), RESOURCE_LOCATION_COMPARATOR);
+    public static final Comparator<ItemStack> ITEM_STACK_BY_ID_AND_COUNT = ITEM_STACK_BY_ID.thenComparingInt(ItemStack::getCount);
+    public static final Comparator<Item> ITEM_BY_ID = Comparator.comparing(GameRegistryManager::getItemId, RESOURCE_LOCATION_COMPARATOR);
     public static final Comparator<RecipeHolder<?>> RECIPE_HOLDER_BY_ID = Comparator.comparing(RecipeHolder::id);
     public static final Comparator<IResourceSource> RESOURCE_SOURCE_BY_PRIORITY_DESCENDING = Comparator.comparingInt(IResourceSource::getPriority).reversed();
     public static final Comparator<BaseResourceData> SOURCE_DATA_BY_BASE_FACTOR_THEN_TYPE = Comparator.comparingDouble(BaseResourceData::getBaseFactor).thenComparing(BaseResourceData::getSourceType);
@@ -64,10 +68,7 @@ public final class ComplexityComparators {
     public static final Comparator<Method> REFLECTION_METHOD_ORDER = Comparator.comparing(Method::getName).thenComparingInt(Method::getParameterCount).thenComparing(method -> Arrays.toString(method.getParameterTypes())).thenComparing(method -> method.getReturnType().getName());
     public static final Comparator<Class<?>> CLASS_BY_NAME = Comparator.comparing(Class::getName);
     public static final Comparator<Field> FIELD_BY_NAME = Comparator.comparing(Field::getName);
-    public static final Comparator<ResourceLocation> RESOURCE_LOCATION_COMPARATOR = Comparator.nullsFirst(ResourceLocation::compareTo);
-    public static final Comparator<Item> ITEM_BY_ID = Comparator.comparing(GameRegistryManager::getItemId, RESOURCE_LOCATION_COMPARATOR);
-    public static final Comparator<ItemStack> ITEM_STACK_BY_ID = Comparator.comparing(stack -> GameRegistryManager.getItemId(stack.getItem()), RESOURCE_LOCATION_COMPARATOR);
-    public static final Comparator<ItemStack> ITEM_STACK_BY_ID_AND_COUNT = ITEM_STACK_BY_ID.thenComparingInt(ItemStack::getCount);
+    public static final Comparator<ScanTask> SCAN_TASK_BY_DIMENSION_AND_BIOME = Comparator.comparing((ScanTask task) -> task.dimension().location(), ResourceLocation::compareNamespaced).thenComparing(task -> task.biome().location(), ResourceLocation::compareNamespaced);
     public static final Comparator<Fluid> FLUID_BY_ID = Comparator.comparing(GameRegistryManager::getFluidId, RESOURCE_LOCATION_COMPARATOR);
     public static final Comparator<FluidStack> FLUID_STACK_BY_ID_AND_AMOUNT = Comparator.comparing(FluidStack::getFluid, FLUID_BY_ID).thenComparingInt(FluidStack::getAmount);
 
@@ -103,10 +104,6 @@ public final class ComplexityComparators {
             int targetCompare = Integer.compare(targets[a], targets[b]);
             return targetCompare != 0 ? targetCompare : Byte.compare(types[a], types[b]);
         };
-    }
-
-    public static <T> Comparator<Map.Entry<VillagerProfession, T>> villagerProfessionEntryById() {
-        return Map.Entry.comparingByKey(VILLAGER_PROFESSION_BY_ID);
     }
 
     public static String villagerProfessionId(VillagerProfession profession) {

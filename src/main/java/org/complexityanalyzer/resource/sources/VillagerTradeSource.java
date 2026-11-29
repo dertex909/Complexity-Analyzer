@@ -84,20 +84,15 @@ public class VillagerTradeSource implements IResourceSource, IMultiSourceProvide
         ComplexityAnalyzer.LOGGER.info(VILLAGER_TRADE_SOURCE, "Starting VillagerTradeSource initialization...");
 
         long totalStartTime = System.currentTimeMillis();
-
-        int totalTrades = 0;
-        int fastParsed = 0;
-        int entityParsed = 0;
-        int failedTrades = 0;
+        int totalTrades = 0, fastParsed = 0, entityParsed = 0, failedTrades = 0;
 
         var pendingTrades = new ObjectArrayList<PendingTrade>();
+        var professions = new ObjectArrayList<>(VillagerTrades.TRADES.keySet());
+        professions.sort(ComplexityComparators.VILLAGER_PROFESSION_BY_ID);
 
-        var professions = new ObjectArrayList<>(VillagerTrades.TRADES.entrySet());
-        professions.sort(ComplexityComparators.villagerProfessionEntryById());
-
-        for (var professionEntry : professions) {
-            String profId = ComplexityComparators.villagerProfessionId(professionEntry.getKey());
-            var professionTrades = professionEntry.getValue();
+        for (var profession : professions) {
+            String profId = ComplexityComparators.villagerProfessionId(profession);
+            var professionTrades = VillagerTrades.TRADES.get(profession);
 
             int[] levels = professionTrades.keySet().toIntArray();
             Arrays.sort(levels);
@@ -184,10 +179,8 @@ public class VillagerTradeSource implements IResourceSource, IMultiSourceProvide
 
     private void addTrade(MerchantOffer offer, String professionId, int level, int index, String tradeType) {
         var resultItem = offer.getResult().getItem();
-
-        tradesByResult.computeIfAbsent(resultItem, k -> new ObjectArrayList<>(2))
-                .add(new TradeInfo(offer.getResult().copy(), offer.getBaseCostA().copy(), offer.getCostB().copy(),
-                        professionId, level, index, tradeType));
+        tradesByResult.computeIfAbsent(resultItem, k -> new ObjectArrayList<>(2)).add(
+                new TradeInfo(offer.getResult().copy(), offer.getBaseCostA().copy(), offer.getCostB().copy(), professionId, level, index, tradeType));
     }
 
     @Override
@@ -249,11 +242,11 @@ public class VillagerTradeSource implements IResourceSource, IMultiSourceProvide
         return BaseResourceData.ResourceSourceType.VILLAGER_TRADE;
     }
 
-    private record TradeInfo(ItemStack result, ItemStack costA, ItemStack costB, String professionId,
-                             int level, int index, String type) {
+    private record TradeInfo(ItemStack result, ItemStack costA, ItemStack costB, String professionId, int level,
+                             int index, String type) {
     }
 
-    private record PendingTrade(VillagerTrades.ItemListing listing, String professionId, int level,
-                                int index, String type, long seed) {
+    private record PendingTrade(VillagerTrades.ItemListing listing, String professionId, int level, int index,
+                                String type, long seed) {
     }
 }

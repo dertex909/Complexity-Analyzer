@@ -116,7 +116,7 @@ public class ScanCoordinator {
         }
 
         ComplexityAnalyzer.LOGGER.debug(GEO_SCAN_COORDINATOR, "Created {} scan tasks", tasks.size());
-        tasks.sort(ComplexityComparators.naturalOrder());
+        tasks.sort(ComplexityComparators.SCAN_TASK_BY_DIMENSION_AND_BIOME);
         return tasks;
     }
 

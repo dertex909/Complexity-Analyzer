@@ -20,7 +20,7 @@ package org.complexityanalyzer.geoscan;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -43,6 +43,7 @@ import org.complexityanalyzer.geoscan.task.ChunkBatchProcessor;
 import org.complexityanalyzer.geoscan.task.ScanTask;
 import org.complexityanalyzer.geoscan.task.WorldScanner;
 import org.complexityanalyzer.util.Scope;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -148,7 +149,7 @@ public class GeoAnalysisManager {
                     database.setScanPhase(ScanMetadata.ScanPhase.IDLE);
                 }
 
-                startScanImmediately(32, "Server", ScanProfile.NORMAL);
+                startScanImmediately(32, null, ScanProfile.NORMAL);
             });
         } catch (RejectedExecutionException e) {
             ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Cannot start initial scan — executor already shut down.");
@@ -173,7 +174,7 @@ public class GeoAnalysisManager {
                 ScanConfig.COUNTDOWN_SECONDS));
     }
 
-    public void startScanImmediately(int chunksPerBiome, String initiatorName, ScanProfile profile) {
+    public void startScanImmediately(int chunksPerBiome, @Nullable String initiatorName, ScanProfile profile) {
         if (isShutdown.get()) return;
 
         try {
@@ -206,8 +207,8 @@ public class GeoAnalysisManager {
         if (isCountdownActive()) cancelScheduledScan();
     }
 
-    private void broadcastForcedScanAlert(String initiator, ScanProfile profile) {
-        if ("Server".equals(initiator)) return;
+    private void broadcastForcedScanAlert(@Nullable String initiator, ScanProfile profile) {
+        if (initiator == null) return;
 
         var message = (profile == ScanProfile.UNLIMITED || profile == ScanProfile.AGGRESSIVE)
                 ? Component.translatable("complexityanalyzer.geoscan.notification.forced_warning",
@@ -256,13 +257,10 @@ public class GeoAnalysisManager {
         return countdownTicks.get() > 0;
     }
 
-    private void startScanInternal(int chunksPerBiome, String initiatorName, ScanProfile profile) {
+    private void startScanInternal(int chunksPerBiome, @Nullable String initiatorName, ScanProfile profile) {
         if (isShutdown.get()) return;
 
         countdownTicks.set(-1);
-        var session = coordinator.createSession(chunksPerBiome, profile);
-        logScanStarting(chunksPerBiome, initiatorName, profile);
-
         var executor = analysisEngine.getBackgroundExecutor();
         if (executor == null) {
             ComplexityAnalyzer.LOGGER.error(GEO_ANALYSIS_MANAGER, "Cannot start scan, background executor not available!");
@@ -270,20 +268,15 @@ public class GeoAnalysisManager {
         }
 
         try {
+            var session = coordinator.createSession(chunksPerBiome, profile, initiatorName);
             executor.execute(() -> runBackgroundScanSetup(session));
         } catch (RejectedExecutionException e) {
             ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Background executor rejected scan task.");
         }
     }
 
-    private void logScanStarting(int chunksPerBiome, String initiatorName, ScanProfile profile) {
-        ComplexityAnalyzer.LOGGER.info(GEO_ANALYSIS_MANAGER, "Countdown finished. Starting scan requested by {} ({} mode) for {} chunks per biome.",
-                initiatorName, profile.displayName, chunksPerBiome);
-    }
-
     private void runBackgroundScanSetup(ScanSession session) {
         if (!session.isValid() || isShutdown.get()) return;
-
         var tasks = coordinator.prepareTasks(session);
         if (!session.isValid() || isShutdown.get()) return;
 
@@ -306,7 +299,7 @@ public class GeoAnalysisManager {
         }
     }
 
-    private void initializeAndExecuteSession(ScanSession session, ObjectArrayList<ScanTask> tasks, Object2ObjectMap<ResourceLocation, LongSet> existingCoordinates) {
+    private void initializeAndExecuteSession(ScanSession session, ObjectList<ScanTask> tasks, Object2ObjectMap<ResourceLocation, LongSet> existingCoordinates) {
         try {
             server.execute(() -> {
                 if (!session.isValid() || isShutdown.get()) return;

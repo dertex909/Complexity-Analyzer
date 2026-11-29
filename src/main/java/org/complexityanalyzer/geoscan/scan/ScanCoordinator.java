@@ -19,9 +19,7 @@
 package org.complexityanalyzer.geoscan.scan;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -37,6 +35,7 @@ import org.complexityanalyzer.geoscan.data.ScanMetadata;
 import org.complexityanalyzer.geoscan.task.ScanTask;
 import org.complexityanalyzer.geoscan.task.WorldScanner;
 import org.complexityanalyzer.util.ComplexityComparators;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -51,22 +50,16 @@ public class ScanCoordinator {
     private final OutputManager output;
 
     private final AtomicLong sessionIdGenerator = new AtomicLong(0);
-
     private final AtomicReference<ScanSession> currentSession = new AtomicReference<>(null);
 
-    public ScanCoordinator(
-            MinecraftServer server,
-            GeoDatabase database,
-            WorldScanner worldScanner,
-            OutputManager output
-    ) {
+    public ScanCoordinator(MinecraftServer server, GeoDatabase database, WorldScanner worldScanner, OutputManager output) {
         this.server = server;
         this.database = database;
         this.worldScanner = worldScanner;
         this.output = output;
     }
 
-    public ScanSession createSession(int chunksPerBiome, ScanProfile profile) {
+    public ScanSession createSession(int chunksPerBiome, ScanProfile profile, @Nullable String initiatorName) {
         invalidateCurrentSession();
 
         long sessionId = sessionIdGenerator.incrementAndGet();
@@ -76,8 +69,8 @@ public class ScanCoordinator {
         worldScanner.clearStopRequest();
         worldScanner.configureForScan(chunksPerBiome);
 
-        ComplexityAnalyzer.LOGGER.info(GEO_SCAN_COORDINATOR, "Created scan session {} with profile {} for {} chunks/biome",
-                sessionId, profile.name(), chunksPerBiome);
+        ComplexityAnalyzer.LOGGER.info(GEO_SCAN_COORDINATOR, "Created scan session {} with profile {} for {} chunks/biome by {}",
+                sessionId, profile.name(), chunksPerBiome, initiatorName != null ? initiatorName : "Server");
 
         return session;
     }
@@ -94,8 +87,8 @@ public class ScanCoordinator {
         return currentSession.get();
     }
 
-    public ObjectArrayList<ScanTask> prepareTasks(ScanSession session) {
-        if (!session.isValid()) return ObjectArrayList.of();
+    public ObjectList<ScanTask> prepareTasks(ScanSession session) {
+        if (!session.isValid()) return ObjectLists.emptyList();
 
         database.loadAll();
         var tasks = new ObjectArrayList<ScanTask>();
@@ -149,12 +142,11 @@ public class ScanCoordinator {
 
     private int getExistingChunkCount(ResourceLocation dimension, ResourceLocation biome) {
         var data = database.getBiomeData(dimension, biome);
-        int finalChunks = data != null ? data.getChunksScanned() : 0;
-        int reconChunks = database.countReconChunks(dimension, biome);
+        int finalChunks = data != null ? data.getChunksScanned() : 0, reconChunks = database.countReconChunks(dimension, biome);
         return Math.max(finalChunks, reconChunks);
     }
 
-    public boolean initializeSession(ScanSession session, ObjectArrayList<ScanTask> tasks, Object2ObjectMap<ResourceLocation, LongSet> existingCoordinates) {
+    public boolean initializeSession(ScanSession session, ObjectList<ScanTask> tasks, Object2ObjectMap<ResourceLocation, LongSet> existingCoordinates) {
         if (!session.isValid() || tasks.isEmpty()) return false;
         database.setScanPhase(ScanMetadata.ScanPhase.RECONNAISSANCE);
 

@@ -58,8 +58,7 @@ public class ChunkGeneratorService {
 
         for (int i = 0; i < size; i++) {
             long packed = packedPositions.getLong(i);
-            int chunkX = ChunkPos.getX(packed);
-            int chunkZ = ChunkPos.getZ(packed);
+            int chunkX = ChunkPos.getX(packed), chunkZ = ChunkPos.getZ(packed);
 
             var future = chunkSource.getChunkFuture(chunkX, chunkZ, FEATURES, true).thenApply(chunkResult -> {
                 var chunk = chunkResult.orElse(null);

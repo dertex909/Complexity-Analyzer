@@ -22,6 +22,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -574,7 +575,7 @@ public class ScanExecutor {
                     && mySession.hasAnyNeeds() && !mySession.doesNotNeedBiome(dimId, biomeId);
         }
 
-        record AnalysisBatchResult(ObjectArrayList<ChunkBatchProcessor.ScanResult> results, int claimed) {
+        record AnalysisBatchResult(ObjectList<ChunkBatchProcessor.ScanResult> results, int claimed) {
         }
     }
 }

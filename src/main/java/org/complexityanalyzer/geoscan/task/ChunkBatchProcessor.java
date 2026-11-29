@@ -22,6 +22,8 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectLists;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -73,12 +75,10 @@ public class ChunkBatchProcessor {
 
     private ResourceLocation checkBiomeCached(BiomeContext ctx, ResourceKey<Level> dim, int chunkX, int chunkZ) {
         long key = cacheKey(dim, chunkX, chunkZ);
-
         var cached = biomeCache.get(key);
         if (cached != null) return cached;
 
-        int blockX = (chunkX << 4) + 8;
-        int blockZ = (chunkZ << 4) + 8;
+        int blockX = (chunkX << 4) + 8, blockZ = (chunkZ << 4) + 8;
 
         try {
             var biome = ctx.biomeSource.getNoiseBiome(blockX >> 2, ctx.seaLevel >> 2, blockZ >> 2, ctx.sampler);
@@ -92,8 +92,7 @@ public class ChunkBatchProcessor {
 
     private ResourceLocation resolveBiome(BiomeContext ctx, ResourceKey<Level> dimension, long packedPos,
                                           @Nullable Long2ObjectMap<ResourceLocation> transientBiomeCache) {
-        int chunkX = ChunkPos.getX(packedPos);
-        int chunkZ = ChunkPos.getZ(packedPos);
+        int chunkX = ChunkPos.getX(packedPos), chunkZ = ChunkPos.getZ(packedPos);
         long key = cacheKey(dimension, chunkX, chunkZ);
 
         if (transientBiomeCache != null) {
@@ -106,12 +105,12 @@ public class ChunkBatchProcessor {
         return biome;
     }
 
-    public ObjectArrayList<LoadedChunk> loadBatch(ResourceKey<Level> dimension, LongArrayList packedPositions,
-                                                  ScanSession session, @Nullable Long2ObjectMap<ResourceLocation> transientBiomeCache) {
+    public ObjectList<LoadedChunk> loadBatch(ResourceKey<Level> dimension, LongArrayList packedPositions,
+                                             ScanSession session, @Nullable Long2ObjectMap<ResourceLocation> transientBiomeCache) {
         int size = packedPositions.size();
-        if (size == 0) return ObjectArrayList.of();
+        if (size == 0) return ObjectLists.emptyList();
         var level = server.getLevel(dimension);
-        if (level == null) return ObjectArrayList.of();
+        if (level == null) return ObjectLists.emptyList();
         var dimId = dimension.location();
         var ctx = getBiomeContext(dimension);
 
@@ -128,7 +127,7 @@ public class ChunkBatchProcessor {
             biomeMap.put(packed, biome);
         }
 
-        if (toGenerate.isEmpty()) return ObjectArrayList.of();
+        if (toGenerate.isEmpty()) return ObjectLists.emptyList();
 
         var generator = getGenerator(dimension);
         var chunks = generator.generateBatch(toGenerate);
@@ -148,12 +147,11 @@ public class ChunkBatchProcessor {
         return loadedChunks;
     }
 
-    public ObjectArrayList<ScanResult> analyzeLoadedBatch(ObjectArrayList<LoadedChunk> loadedChunks, ScanSession session) {
+    public ObjectList<ScanResult> analyzeLoadedBatch(ObjectList<LoadedChunk> loadedChunks, ScanSession session) {
         int size = loadedChunks.size();
-        if (size == 0 || !session.isValid()) return ObjectArrayList.of();
+        if (size == 0 || !session.isValid()) return ObjectLists.emptyList();
 
         var results = new ObjectArrayList<ScanResult>(size);
-
         for (int i = 0; i < size; i++) {
             if (!session.isValid()) break;
             var loadedChunk = loadedChunks.get(i);

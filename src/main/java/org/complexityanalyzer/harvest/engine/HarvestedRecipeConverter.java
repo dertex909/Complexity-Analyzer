@@ -305,5 +305,4 @@ public final class HarvestedRecipeConverter {
         for (var stack : stacks) if (ItemStackIdentity.sameItemData(stack, candidate)) return false;
         return true;
     }
-
 }

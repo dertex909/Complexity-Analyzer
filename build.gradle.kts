@@ -106,13 +106,13 @@ tasks.processResources {
 }
 
 publishMods {
+    val fullChangelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText
+    val slugATL = "alltheleaks"
+
     file.set(tasks.named<Jar>("jar").flatMap { it.archiveFile })
     additionalFiles.from(tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
     type = ALPHA
     modLoaders.add("neoforge")
-
-    val fullChangelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText
-    val slugATL = "alltheleaks"
 
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")

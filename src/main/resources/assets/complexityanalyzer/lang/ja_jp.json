@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "スキャンを開始しています...",
   "complexityanalyzer.geoscan.status.scheduled" : "%s モードでスケジュールされたスキャン、%d 秒後に開始します...",
   "complexityanalyzer.geoscan.status.idle" : "アイドル状態",
-  "complexityanalyzer.geoscan.status.phase1" : "フェーズ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [一時停止 - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "偵察 (アクティブなセッションなし)",
   "complexityanalyzer.geoscan.status.phase2" : "フェーズ 2: 収集されたすべてのデータを調整します...",
   "complexityanalyzer.geoscan.status.complete" : "完了",

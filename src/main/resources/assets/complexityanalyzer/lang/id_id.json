@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Memulai pemindaian...",
   "complexityanalyzer.geoscan.status.scheduled" : "Pemindaian dijadwalkan dalam mode %s, dimulai dalam %d detik...",
   "complexityanalyzer.geoscan.status.idle" : "Menganggur",
-  "complexityanalyzer.geoscan.status.phase1" : "Tahap 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [DIJEDA - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Pengintaian (tidak ada sesi aktif)",
   "complexityanalyzer.geoscan.status.phase2" : "Fase 2: Menyempurnakan semua data yang dikumpulkan...",
   "complexityanalyzer.geoscan.status.complete" : "Lengkap",

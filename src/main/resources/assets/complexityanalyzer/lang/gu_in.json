@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "સ્કેન શરૂ કરી રહ્યાં છીએ...",
   "complexityanalyzer.geoscan.status.scheduled" : "સ્કેન શેડ્યૂલ કરેલ %s મોડમાં, %d સેકન્ડમાં શરૂ થાય છે...",
   "complexityanalyzer.geoscan.status.idle" : "નિષ્ક્રિય",
-  "complexityanalyzer.geoscan.status.phase1" : "તબક્કો 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [થોભો - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "રિકોનિસન્સ (કોઈ સક્રિય સત્ર નથી)",
   "complexityanalyzer.geoscan.status.phase2" : "તબક્કો 2: તમામ એકત્રિત ડેટાને રિફાઇનિંગ...",
   "complexityanalyzer.geoscan.status.complete" : "પૂર્ણ",

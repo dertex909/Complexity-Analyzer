@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "스캔 시작 중...",
   "complexityanalyzer.geoscan.status.scheduled" : "%s 모드로 예약된 스캔, %d초 후에 시작됩니다...",
   "complexityanalyzer.geoscan.status.idle" : "유휴",
-  "complexityanalyzer.geoscan.status.phase1" : "1단계: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [일시중지됨 - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "정찰(활성 세션 없음)",
   "complexityanalyzer.geoscan.status.phase2" : "2단계: 수집된 모든 데이터를 정제하는 중...",
   "complexityanalyzer.geoscan.status.complete" : "완료",

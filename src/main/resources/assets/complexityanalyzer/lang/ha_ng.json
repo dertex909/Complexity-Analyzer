@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Fara dubawa...",
   "complexityanalyzer.geoscan.status.scheduled" : "Dubawa a yanayin %s, farawa a cikin daƙiƙa %d...",
   "complexityanalyzer.geoscan.status.idle" : "Rago",
-  "complexityanalyzer.geoscan.status.phase1" : "Mataki na 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [An dakata - MSPT: %1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Bincike (babu zama mai aiki)",
   "complexityanalyzer.geoscan.status.phase2" : "Mataki na 2: Tattara duk bayanan da aka tattara...",
   "complexityanalyzer.geoscan.status.complete" : "Cikakkun",

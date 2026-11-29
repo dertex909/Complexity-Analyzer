@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "กำลังเริ่มการสแกน...",
   "complexityanalyzer.geoscan.status.scheduled" : "การสแกนตามกำหนดเวลาในโหมด %s เริ่มต้นใน %d วินาที...",
   "complexityanalyzer.geoscan.status.idle" : "ไม่ได้ใช้งาน",
-  "complexityanalyzer.geoscan.status.phase1" : "ระยะที่ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [หยุดชั่วคราว - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "การลาดตระเวน (ไม่มีเซสชันที่ใช้งานอยู่)",
   "complexityanalyzer.geoscan.status.phase2" : "ระยะที่ 2: ปรับแต่งข้อมูลที่รวบรวมทั้งหมด...",
   "complexityanalyzer.geoscan.status.complete" : "เสร็จสมบูรณ์",

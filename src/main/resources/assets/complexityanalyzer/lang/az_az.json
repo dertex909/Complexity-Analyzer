@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Skan başlayır...",
   "complexityanalyzer.geoscan.status.scheduled" : "Skan %s rejimində planlaşdırılıb, %d saniyədən sonra...",
   "complexityanalyzer.geoscan.status.idle" : "Boş",
-  "complexityanalyzer.geoscan.status.phase1" : "Mərhələ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [FASIL EDİLDİ - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Kəşfiyyat (aktiv seans yoxdur)",
   "complexityanalyzer.geoscan.status.phase2" : "Mərhələ 2: Bütün toplanmış məlumatların dəqiqləşdirilməsi...",
   "complexityanalyzer.geoscan.status.complete" : "Tamamlayın",

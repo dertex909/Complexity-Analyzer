@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Startar skanning...",
   "complexityanalyzer.geoscan.status.scheduled" : "Skanning schemalagd i %s-läge, startar om %d sekunder...",
   "complexityanalyzer.geoscan.status.idle" : "Inaktiv",
-  "complexityanalyzer.geoscan.status.phase1" : "Fas 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUSAD - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Spaning (ingen aktiv session)",
   "complexityanalyzer.geoscan.status.phase2" : "Fas 2: Förfina all insamlad data...",
   "complexityanalyzer.geoscan.status.complete" : "Komplett",

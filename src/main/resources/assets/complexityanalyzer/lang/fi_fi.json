@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Aloitetaan skannaus...",
   "complexityanalyzer.geoscan.status.scheduled" : "Skannaus ajoitettu %s-tilassa, alkaa %d sekunnissa...",
   "complexityanalyzer.geoscan.status.idle" : "Tyhjäkäynti",
-  "complexityanalyzer.geoscan.status.phase1" : "Vaihe 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [KESKEYTETTY – MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Tiedustelu (ei aktiivista istuntoa)",
   "complexityanalyzer.geoscan.status.phase2" : "Vaihe 2: Kaikkien kerättyjen tietojen tarkentaminen...",
   "complexityanalyzer.geoscan.status.complete" : "Täydellinen",

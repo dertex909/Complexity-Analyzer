@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Đang bắt đầu quét...",
   "complexityanalyzer.geoscan.status.scheduled" : "Quét được lên lịch ở chế độ %s, bắt đầu sau %d giây...",
   "complexityanalyzer.geoscan.status.idle" : "Nhàn rỗi",
-  "complexityanalyzer.geoscan.status.phase1" : "Giai đoạn 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ĐÃ TẠM DỪNG - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Trinh sát (không có phiên hoạt động)",
   "complexityanalyzer.geoscan.status.phase2" : "Giai đoạn 2: Tinh chỉnh tất cả dữ liệu được thu thập...",
   "complexityanalyzer.geoscan.status.complete" : "Hoàn thành",

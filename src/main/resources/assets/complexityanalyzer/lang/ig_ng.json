@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Malite nyocha...",
   "complexityanalyzer.geoscan.status.scheduled" : "Nyochaa ahaziri na ọnọdụ %s, malite na %d sekọnd...",
   "complexityanalyzer.geoscan.status.idle" : "Na-abaghị uru",
-  "complexityanalyzer.geoscan.status.phase1" : "Agba 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [kwụsịtụrụ - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Nlegharị anya (enweghị nnọkọ na-arụ ọrụ)",
   "complexityanalyzer.geoscan.status.phase2" : "Nkeji 2: Nnụcha data niile anakọtara...",
   "complexityanalyzer.geoscan.status.complete" : "Zuru oke",

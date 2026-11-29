@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "ಸ್ಕ್ಯಾನ್ ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ...",
   "complexityanalyzer.geoscan.status.scheduled" : "ಸ್ಕ್ಯಾನ್ %s ಮೋಡ್‌ನಲ್ಲಿ ನಿಗದಿಪಡಿಸಲಾಗಿದೆ, %d ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ...",
   "complexityanalyzer.geoscan.status.idle" : "ಐಡಲ್",
-  "complexityanalyzer.geoscan.status.phase1" : "ಹಂತ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "ವಿಚಕ್ಷಣ (ಸಕ್ರಿಯ ಅಧಿವೇಶನವಿಲ್ಲ)",
   "complexityanalyzer.geoscan.status.phase2" : "ಹಂತ 2: ಎಲ್ಲಾ ಸಂಗ್ರಹಿಸಿದ ಡೇಟಾವನ್ನು ಪರಿಷ್ಕರಿಸುವುದು...",
   "complexityanalyzer.geoscan.status.complete" : "ಸಂಪೂರ್ಣ",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "स्कैन शुरू हो रहल बा...",
   "complexityanalyzer.geoscan.status.scheduled" : "स्कैन %s मोड में शेड्यूल बा, %d सेकंड में शुरू हो रहल बा...",
   "complexityanalyzer.geoscan.status.idle" : "बेकार हो गइल बा",
-  "complexityanalyzer.geoscan.status.phase1" : "चरण 1: %s के बा",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [विराम - एमएसपीटी: %.1f] के बा।",
   "complexityanalyzer.geoscan.status.recon_no_session" : "टोही (सक्रिय सत्र ना) 1.1.",
   "complexityanalyzer.geoscan.status.phase2" : "चरण 2: एकट्ठा कइल गइल सगरी डेटा के परिष्कृत कइल...",
   "complexityanalyzer.geoscan.status.complete" : "पूरा हो गइल बा",

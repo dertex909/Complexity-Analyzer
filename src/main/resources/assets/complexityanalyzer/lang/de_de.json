@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Scan wird gestartet...",
   "complexityanalyzer.geoscan.status.scheduled" : "Geplanter Scan im %s-Modus, Beginn in %d Sekunden...",
   "complexityanalyzer.geoscan.status.idle" : "Leerlauf",
-  "complexityanalyzer.geoscan.status.phase1" : "Phase 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUSIERT – MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Aufklärung (keine aktive Sitzung)",
   "complexityanalyzer.geoscan.status.phase2" : "Phase 2: Verfeinerung aller gesammelten Daten...",
   "complexityanalyzer.geoscan.status.complete" : "Komplett",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "ቅኝት በመጀመር ላይ...",
   "complexityanalyzer.geoscan.status.scheduled" : "በ %s ሁነታ መርሐግብር ተይዞለታል፣ በ%d ሰከንዶች ውስጥ ይጀምራል...",
   "complexityanalyzer.geoscan.status.idle" : "ስራ ፈት",
-  "complexityanalyzer.geoscan.status.phase1" : "ደረጃ 1፡ %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ ለአፍታ የቆመ - MSPT: %1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "ስለላ (ምንም ንቁ ክፍለ ጊዜ የለም)",
   "complexityanalyzer.geoscan.status.phase2" : "ደረጃ 2፡ ሁሉንም የተሰበሰበ መረጃ በማጥራት ላይ...",
   "complexityanalyzer.geoscan.status.complete" : "ሙሉ",

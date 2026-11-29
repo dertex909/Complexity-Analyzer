@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Έναρξη σάρωσης...",
   "complexityanalyzer.geoscan.status.scheduled" : "Η σάρωση έχει προγραμματιστεί σε λειτουργία %s, ξεκινά σε %d δευτερόλεπτα...",
   "complexityanalyzer.geoscan.status.idle" : "Σε αδράνεια",
-  "complexityanalyzer.geoscan.status.phase1" : "Φάση 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ΣΕ ΠΑΥΣΗ - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Αναγνώριση (χωρίς ενεργή συνεδρία)",
   "complexityanalyzer.geoscan.status.phase2" : "Φάση 2: Βελτιστοποίηση όλων των συλλεγόμενων δεδομένων...",
   "complexityanalyzer.geoscan.status.complete" : "Ολοκληρώθηκε",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Manomboka scan...",
   "complexityanalyzer.geoscan.status.scheduled" : "Voalahatra amin'ny fomba %s ny scan, manomboka ao anatin'ny %d segondra...",
   "complexityanalyzer.geoscan.status.idle" : "Idle",
-  "complexityanalyzer.geoscan.status.phase1" : "Dingana 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [Niato - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Reconnaissance (tsy misy session active)",
   "complexityanalyzer.geoscan.status.phase2" : "Dingana 2: Fanadiovana ny angona voaangona rehetra...",
   "complexityanalyzer.geoscan.status.complete" : "feno",

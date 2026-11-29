@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Miwiti scan...",
   "complexityanalyzer.geoscan.status.scheduled" : "Pindai dijadwalake ing mode %s, diwiwiti ing %d detik...",
   "complexityanalyzer.geoscan.status.idle" : "nganggur",
-  "complexityanalyzer.geoscan.status.phase1" : "Fase 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUSED - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Reconnaissance (ora ana sesi aktif)",
   "complexityanalyzer.geoscan.status.phase2" : "Tahap 2: Nyaring kabeh data sing diklumpukake...",
   "complexityanalyzer.geoscan.status.complete" : "jangkep",

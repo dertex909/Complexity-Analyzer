@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Avvio scansione...",
   "complexityanalyzer.geoscan.status.scheduled" : "Scansione pianificata in modalità %s, con inizio tra %d secondi...",
   "complexityanalyzer.geoscan.status.idle" : "Inattivo",
-  "complexityanalyzer.geoscan.status.phase1" : "Fase 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [IN PAUSA - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Ricognizione (nessuna sessione attiva)",
   "complexityanalyzer.geoscan.status.phase2" : "Fase 2: perfezionamento di tutti i dati raccolti...",
   "complexityanalyzer.geoscan.status.complete" : "Completo",

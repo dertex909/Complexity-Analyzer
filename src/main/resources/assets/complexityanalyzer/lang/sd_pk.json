@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "اسڪين شروع ٿي رهيو آهي...",
   "complexityanalyzer.geoscan.status.scheduled" : "اسڪين شيڊول %s موڊ ۾، شروع ٿئي ٿو %d سيڪنڊن ۾...",
   "complexityanalyzer.geoscan.status.idle" : "بيڪار",
-  "complexityanalyzer.geoscan.status.phase1" : "مرحلو 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [روڪ ٿيل - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "جاسوسي (ڪوبه فعال سيشن)",
   "complexityanalyzer.geoscan.status.phase2" : "مرحلو 2: سڀني گڏ ڪيل ڊيٽا کي صاف ڪرڻ ...",
   "complexityanalyzer.geoscan.status.complete" : "مڪمل",

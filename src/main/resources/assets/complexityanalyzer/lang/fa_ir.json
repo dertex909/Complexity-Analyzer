@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "شروع اسکن...",
   "complexityanalyzer.geoscan.status.scheduled" : "اسکن در حالت %s برنامه ریزی شده است، در %d ثانیه شروع می شود...",
   "complexityanalyzer.geoscan.status.idle" : "بیکار",
-  "complexityanalyzer.geoscan.status.phase1" : "فاز 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [مکث - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "شناسایی (بدون جلسه فعال)",
   "complexityanalyzer.geoscan.status.phase2" : "فاز 2: پالایش تمام داده های جمع آوری شده...",
   "complexityanalyzer.geoscan.status.complete" : "کامل",

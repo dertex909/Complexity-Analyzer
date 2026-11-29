@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "സ്കാൻ ആരംഭിക്കുന്നു...",
   "complexityanalyzer.geoscan.status.scheduled" : "%d മോഡിൽ സ്കാൻ ഷെഡ്യൂൾ ചെയ്‌തു, %d സെക്കൻഡിനുള്ളിൽ ആരംഭിക്കുന്നു...",
   "complexityanalyzer.geoscan.status.idle" : "നിഷ്ക്രിയ",
-  "complexityanalyzer.geoscan.status.phase1" : "ഘട്ടം 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [താൽക്കാലികമായി - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "രഹസ്യാന്വേഷണം (സജീവമായ സെഷനില്ല)",
   "complexityanalyzer.geoscan.status.phase2" : "ഘട്ടം 2: ശേഖരിച്ച എല്ലാ ഡാറ്റയും ശുദ്ധീകരിക്കുന്നു...",
   "complexityanalyzer.geoscan.status.complete" : "പൂർത്തിയാക്കുക",

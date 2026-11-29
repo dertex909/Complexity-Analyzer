@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "স্ক্যান শুরু হচ্ছে...",
   "complexityanalyzer.geoscan.status.scheduled" : "%s মোডে স্ক্যান করা হয়েছে, %d সেকেন্ডের মধ্যে শুরু হচ্ছে...",
   "complexityanalyzer.geoscan.status.idle" : "নিষ্ক্রিয়",
-  "complexityanalyzer.geoscan.status.phase1" : "পর্যায় 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [পজ করা হয়েছে - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "রিকনেসান্স (কোন সক্রিয় অধিবেশন নেই)",
   "complexityanalyzer.geoscan.status.phase2" : "পর্যায় 2: সমস্ত সংগৃহীত তথ্য পরিশোধন...",
   "complexityanalyzer.geoscan.status.complete" : "সম্পূর্ণ",

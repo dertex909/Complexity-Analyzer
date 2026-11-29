@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "جارٍ بدء الفحص...",
   "complexityanalyzer.geoscan.status.scheduled" : "تمت جدولة المسح في الوضع %s، ويبدأ خلال %d ثانية...",
   "complexityanalyzer.geoscan.status.idle" : "خامل",
-  "complexityanalyzer.geoscan.status.phase1" : "المرحلة 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [متوقف مؤقتًا - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "الاستطلاع (لا توجد جلسة نشطة)",
   "complexityanalyzer.geoscan.status.phase2" : "المرحلة الثانية: تنقيح جميع البيانات التي تم جمعها...",
   "complexityanalyzer.geoscan.status.complete" : "كامل",

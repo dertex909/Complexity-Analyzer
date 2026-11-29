@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "స్కాన్ ప్రారంభిస్తోంది...",
   "complexityanalyzer.geoscan.status.scheduled" : "%d మోడ్‌లో స్కాన్ షెడ్యూల్ చేయబడింది, %d సెకన్లలో ప్రారంభమవుతుంది...",
   "complexityanalyzer.geoscan.status.idle" : "పనిలేకుండా",
-  "complexityanalyzer.geoscan.status.phase1" : "దశ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [పాజ్ చేయబడింది - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "నిఘా (యాక్టివ్ సెషన్ లేదు)",
   "complexityanalyzer.geoscan.status.phase2" : "దశ 2: సేకరించిన మొత్తం డేటాను శుద్ధి చేస్తోంది...",
   "complexityanalyzer.geoscan.status.complete" : "పూర్తి",

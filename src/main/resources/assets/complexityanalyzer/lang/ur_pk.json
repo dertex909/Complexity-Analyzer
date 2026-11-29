@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "اسکین شروع ہو رہا ہے...",
   "complexityanalyzer.geoscan.status.scheduled" : "اسکین کو %s موڈ میں شیڈول کیا گیا، %d سیکنڈ میں شروع ہو رہا ہے...",
   "complexityanalyzer.geoscan.status.idle" : "بیکار",
-  "complexityanalyzer.geoscan.status.phase1" : "مرحلہ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [روکا ہوا - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "جاسوسی (کوئی فعال سیشن نہیں)",
   "complexityanalyzer.geoscan.status.phase2" : "مرحلہ 2: تمام جمع کردہ ڈیٹا کو بہتر کرنا...",
   "complexityanalyzer.geoscan.status.complete" : "مکمل",

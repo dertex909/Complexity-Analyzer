@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Inaanza kuchanganua...",
   "complexityanalyzer.geoscan.status.scheduled" : "Uchanganuzi umeratibiwa katika hali ya %s, kuanzia baada ya sekunde %d...",
   "complexityanalyzer.geoscan.status.idle" : "Bila kufanya kitu",
-  "complexityanalyzer.geoscan.status.phase1" : "Awamu ya 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [IMESIMULIWA - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Upelelezi (hakuna kipindi kinachoendelea)",
   "complexityanalyzer.geoscan.status.phase2" : "Awamu ya 2: Kuboresha data zote zilizokusanywa...",
   "complexityanalyzer.geoscan.status.complete" : "Kamilisha",

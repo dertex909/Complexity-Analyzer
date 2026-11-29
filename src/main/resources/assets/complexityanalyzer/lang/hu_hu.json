@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Keresés indítása...",
   "complexityanalyzer.geoscan.status.scheduled" : "%s módban ütemezett beolvasás, %d másodperc múlva kezdődik...",
   "complexityanalyzer.geoscan.status.idle" : "Tétlen",
-  "complexityanalyzer.geoscan.status.phase1" : "1. fázis: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [SZÜNETELTETT – MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Felderítés (nincs aktív munkamenet)",
   "complexityanalyzer.geoscan.status.phase2" : "2. fázis: Az összes összegyűjtött adat finomítása...",
   "complexityanalyzer.geoscan.status.complete" : "Teljes",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "स्कॅन सुरू करत आहे...",
   "complexityanalyzer.geoscan.status.scheduled" : "स्कॅन %s मोडमध्ये शेड्यूल केले, %d सेकंदात सुरू होईल...",
   "complexityanalyzer.geoscan.status.idle" : "निष्क्रिय",
-  "complexityanalyzer.geoscan.status.phase1" : "टप्पा 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [विराम दिला - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "टोपण (सक्रिय सत्र नाही)",
   "complexityanalyzer.geoscan.status.phase2" : "फेज 2: सर्व गोळा केलेला डेटा परिष्कृत करणे...",
   "complexityanalyzer.geoscan.status.complete" : "पूर्ण",

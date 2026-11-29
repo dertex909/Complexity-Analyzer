@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "ਸਕੈਨ ਸ਼ੁਰੂ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
   "complexityanalyzer.geoscan.status.scheduled" : "ਸਕੈਨ %s ਮੋਡ ਵਿੱਚ ਨਿਯਤ ਕੀਤਾ ਗਿਆ, %d ਸਕਿੰਟਾਂ ਵਿੱਚ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ...",
   "complexityanalyzer.geoscan.status.idle" : "ਵਿਹਲਾ",
-  "complexityanalyzer.geoscan.status.phase1" : "ਪੜਾਅ 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ਰੋਕਿਆ ਗਿਆ - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "ਪੁਨਰ ਖੋਜ (ਕੋਈ ਕਿਰਿਆਸ਼ੀਲ ਸੈਸ਼ਨ ਨਹੀਂ)",
   "complexityanalyzer.geoscan.status.phase2" : "ਪੜਾਅ 2: ਸਾਰੇ ਇਕੱਤਰ ਕੀਤੇ ਡੇਟਾ ਨੂੰ ਸ਼ੁੱਧ ਕਰਨਾ...",
   "complexityanalyzer.geoscan.status.complete" : "ਸੰਪੂਰਨ",

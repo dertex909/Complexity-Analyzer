@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "开始扫描...",
   "complexityanalyzer.geoscan.status.scheduled" : "扫描已安排在 %s 模式下，%d 秒后开始...",
   "complexityanalyzer.geoscan.status.idle" : "空闲",
-  "complexityanalyzer.geoscan.status.phase1" : "第一阶段：%s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [已暂停 - MSPT：%.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "侦察（无活动会话）",
   "complexityanalyzer.geoscan.status.phase2" : "第 2 阶段：完善所有收集的数据...",
   "complexityanalyzer.geoscan.status.complete" : "完成",

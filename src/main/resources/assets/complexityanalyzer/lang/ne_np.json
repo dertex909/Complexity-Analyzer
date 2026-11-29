@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "स्क्यान सुरु गर्दै...",
   "complexityanalyzer.geoscan.status.scheduled" : "स्क्यान %s मोडमा अनुसूचित, %d सेकेन्डमा सुरु हुँदै...",
   "complexityanalyzer.geoscan.status.idle" : "निष्क्रिय",
-  "complexityanalyzer.geoscan.status.phase1" : "चरण १: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [पज गरिएको - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "टोही (कुनै सक्रिय सत्र छैन)",
   "complexityanalyzer.geoscan.status.phase2" : "चरण 2: सबै सङ्कलन डाटा परिष्कृत गर्दै...",
   "complexityanalyzer.geoscan.status.complete" : "पूरा",

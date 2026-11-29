@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "ସ୍କାନ୍ ଆରମ୍ଭ ...",
   "complexityanalyzer.geoscan.status.scheduled" : "%s ମୋଡରେ ନିର୍ଦ୍ଧାରିତ ସ୍କାନ୍, %d ସେକେଣ୍ଡରୁ ଆରମ୍ଭ ...",
   "complexityanalyzer.geoscan.status.idle" : "ନିଷ୍କ୍ରିୟ",
-  "complexityanalyzer.geoscan.status.phase1" : "ପ୍ରଥମ ପର୍ଯ୍ୟାୟ: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUSED - MSPT:% .1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "ପୁନ on ନିର୍ମାଣ (କ active ଣସି ସକ୍ରିୟ ଅଧିବେଶନ ନାହିଁ)",
   "complexityanalyzer.geoscan.status.phase2" : "ଦ୍ୱିତୀୟ ପର୍ଯ୍ୟାୟ: ସମସ୍ତ ସଂଗୃହିତ ତଥ୍ୟକୁ ବିଶୋଧନ ...",
   "complexityanalyzer.geoscan.status.complete" : "ସଂପୂର୍ଣ୍ଣ",

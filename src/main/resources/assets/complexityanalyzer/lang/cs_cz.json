@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Spouštění skenování...",
   "complexityanalyzer.geoscan.status.scheduled" : "Skenování naplánováno v režimu %s, začíná za %d sekund...",
   "complexityanalyzer.geoscan.status.idle" : "Nečinný",
-  "complexityanalyzer.geoscan.status.phase1" : "Fáze 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [POZASTAVENO – MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Průzkum (žádná aktivní relace)",
   "complexityanalyzer.geoscan.status.phase2" : "Fáze 2: Zpřesnění všech shromážděných dat...",
   "complexityanalyzer.geoscan.status.complete" : "Dokončeno",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Iniciando a verificação...",
   "complexityanalyzer.geoscan.status.scheduled" : "Verificação agendada no modo %s, começando em %d segundos...",
   "complexityanalyzer.geoscan.status.idle" : "Inativo",
-  "complexityanalyzer.geoscan.status.phase1" : "Fase 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUSADO - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Reconhecimento (sem sessão ativa)",
   "complexityanalyzer.geoscan.status.phase2" : "Fase 2: Refinando todos os dados coletados...",
   "complexityanalyzer.geoscan.status.complete" : "Completo",

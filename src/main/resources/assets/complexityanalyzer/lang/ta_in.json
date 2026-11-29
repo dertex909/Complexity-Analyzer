@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "ஸ்கேன் தொடங்குகிறது...",
   "complexityanalyzer.geoscan.status.scheduled" : "ஸ்கேன் %s பயன்முறையில் திட்டமிடப்பட்டது, %d வினாடிகளில் தொடங்குகிறது...",
   "complexityanalyzer.geoscan.status.idle" : "சும்மா",
-  "complexityanalyzer.geoscan.status.phase1" : "கட்டம் 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [இடைநிறுத்தப்பட்டது - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "உளவுத்துறை (செயலில் அமர்வு இல்லை)",
   "complexityanalyzer.geoscan.status.phase2" : "கட்டம் 2: சேகரிக்கப்பட்ட எல்லா தரவையும் செம்மைப்படுத்துகிறது...",
   "complexityanalyzer.geoscan.status.complete" : "நிறைவு",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Destpêkirina skankirinê...",
   "complexityanalyzer.geoscan.status.scheduled" : "Scan di moda Û de hate plansaz kirin, di ² çirkeyan de dest pê dike...",
   "complexityanalyzer.geoscan.status.idle" : "Idle",
-  "complexityanalyzer.geoscan.status.phase1" : "Qonaxa 1: Û",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUSED - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Keşif (bê danişîna çalak)",
   "complexityanalyzer.geoscan.status.phase2" : "Qonaxa 2: Paqijkirina hemî daneyên berhevkirî ...",
   "complexityanalyzer.geoscan.status.complete" : "Temam",

@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Pokretanje skeniranja...",
   "complexityanalyzer.geoscan.status.scheduled" : "Skeniranje je zakazano u %s načinu rada, počinje za %d sekundi...",
   "complexityanalyzer.geoscan.status.idle" : "besposlen",
-  "complexityanalyzer.geoscan.status.phase1" : "Faza 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [PAUZIRANO - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Izviđanje (nema aktivne sesije)",
   "complexityanalyzer.geoscan.status.phase2" : "Faza 2: Pročišćavanje svih prikupljenih podataka...",
   "complexityanalyzer.geoscan.status.complete" : "Kompletan",

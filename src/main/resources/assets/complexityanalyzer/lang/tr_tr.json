@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Tarama başlatılıyor...",
   "complexityanalyzer.geoscan.status.scheduled" : "Tarama %s modunda planlandı, %d saniye içinde başlayacak...",
   "complexityanalyzer.geoscan.status.idle" : "Boşta",
-  "complexityanalyzer.geoscan.status.phase1" : "Aşama 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [DURAKLATILDI - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Keşif (aktif oturum yok)",
   "complexityanalyzer.geoscan.status.phase2" : "Aşama 2: Toplanan tüm veriler hassaslaştırılıyor...",
   "complexityanalyzer.geoscan.status.complete" : "Tamamlandı",

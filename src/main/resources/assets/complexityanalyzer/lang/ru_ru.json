@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Запуск сканирования...",
   "complexityanalyzer.geoscan.status.scheduled" : "Сканирование запланировано в режиме %s и начнется через %d секунды...",
   "complexityanalyzer.geoscan.status.idle" : "Простой",
-  "complexityanalyzer.geoscan.status.phase1" : "Фаза 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ПАУЗА – MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Разведка (нет активного сеанса)",
   "complexityanalyzer.geoscan.status.phase2" : "Этап 2: Уточнение всех собранных данных...",
   "complexityanalyzer.geoscan.status.complete" : "Завершить",

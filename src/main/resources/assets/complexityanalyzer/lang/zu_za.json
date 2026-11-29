@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Iqala ukuskena...",
   "complexityanalyzer.geoscan.status.scheduled" : "Ukuskena kuhlelelwe kumodi %s, kuqala kumasekhondi angu-%d...",
   "complexityanalyzer.geoscan.status.idle" : "Ukungenzi lutho",
-  "complexityanalyzer.geoscan.status.phase1" : "Isigaba 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [KUMISWE IMUSA - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Ukuthola kabusha (ayikho iseshini esebenzayo)",
   "complexityanalyzer.geoscan.status.phase2" : "Isigaba sesi-2: Icwenga yonke idatha eqoqiwe...",
   "complexityanalyzer.geoscan.status.complete" : "Qedela",

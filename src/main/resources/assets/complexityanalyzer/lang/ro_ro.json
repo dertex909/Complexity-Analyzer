@@ -270,8 +270,6 @@
   "complexityanalyzer.geoscan.status.starting" : "Se începe scanarea...",
   "complexityanalyzer.geoscan.status.scheduled" : "Scanare programată în modul %s, care începe în %d secunde...",
   "complexityanalyzer.geoscan.status.idle" : "Inactiv",
-  "complexityanalyzer.geoscan.status.phase1" : "Faza 1: %s",
-  "complexityanalyzer.geoscan.status.paused_mspt" : " [ÎN PAUZĂ - MSPT: %.1f]",
   "complexityanalyzer.geoscan.status.recon_no_session" : "Recunoaștere (fără sesiune activă)",
   "complexityanalyzer.geoscan.status.phase2" : "Faza 2: Rafinarea tuturor datelor colectate...",
   "complexityanalyzer.geoscan.status.complete" : "Complet",

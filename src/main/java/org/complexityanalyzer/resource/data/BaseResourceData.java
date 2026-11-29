@@ -134,13 +134,9 @@ public class BaseResourceData {
      * (e.g. a villager trade weighs more than mining the same item).
      */
     public enum ResourceSourceType {
-        ORE("complexityanalyzer.source_type.ore", 1.0, "⛏", ChatFormatting.DARK_GRAY),
-        EMPIRICAL_BLOCK("complexityanalyzer.source_type.empirical_block", 1.0, "🧱", ChatFormatting.GRAY),
-        BLOCK("complexityanalyzer.source_type.block", 1.0, "🧱", ChatFormatting.GRAY),
         BLOCK_TRANSFORMATION("complexityanalyzer.source_type.block_transformation", 1.0, "🔄", ChatFormatting.BLUE),
         FARMING("complexityanalyzer.source_type.farming", 0.8, "🌾", ChatFormatting.GREEN),
         CRAFTING("complexityanalyzer.source_type.crafting", 1.0, "⚒", ChatFormatting.YELLOW),
-        RENEWABLE("complexityanalyzer.source_type.renewable", 0.8, "🌱", ChatFormatting.DARK_GREEN),
         SHEARING("complexityanalyzer.source_type.shearing", 0.7, "✂", ChatFormatting.GREEN),
         FISHING("complexityanalyzer.source_type.fishing", 1.2, "🎣", ChatFormatting.AQUA),
         MOB_DROP("complexityanalyzer.source_type.mob_drop", 1.8, "⚔", ChatFormatting.RED),

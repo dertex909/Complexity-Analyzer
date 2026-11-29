@@ -35,7 +35,6 @@ import org.complexityanalyzer.config.ComplexityConfig;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.data.ComplexityCategory;
-import org.complexityanalyzer.export.cabin.api.CabinFormat;
 import org.complexityanalyzer.export.cabin.api.CabinSection;
 import org.complexityanalyzer.export.cabin.api.LeBuf;
 import org.complexityanalyzer.export.cabin.api.StringPool;
@@ -52,6 +51,7 @@ import java.util.function.Supplier;
 
 import static net.minecraft.world.entity.MobCategory.MISC;
 import static net.minecraft.world.item.Items.AIR;
+import static org.complexityanalyzer.export.cabin.api.CabinFormat.*;
 import static org.complexityanalyzer.util.FluidNormalizer.normalize;
 import static org.complexityanalyzer.util.LogMarkers.CABIN_BUILDER;
 
@@ -127,29 +127,29 @@ public final class CabinBuilder {
         byte[] stringsBytes = tw.run("encodeStrings", this::encodeStrings);
         tw.log();
 
-        var out = new ObjectArrayList<CabinSection>(20);
-        out.add(CabinSection.compressed(CabinFormat.SEC_META, meta));
-        out.add(CabinSection.compressed(CabinFormat.SEC_STRINGS, stringsBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_ITEMS, itemResult.items()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_BASE_DATA, baseAcc.bytes()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_SOURCES, sourcesAcc.bytes()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_RECIPES, recipes.payload()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_USAGE, usageBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_FLUID_RECIPES, fluidRecipes.payload()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_FLUID_USAGE, fluidUsageBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_MOBS, mobsResult.mobs()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_DROPS, dropsBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_SCC, sccBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_CATEGORIES, categoriesBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_FLUIDS, fluidsBytes));
-        out.add(CabinSection.raw(CabinFormat.SEC_IDX_ITEM_HASH, idxItemHash));
-        out.add(CabinSection.raw(CabinFormat.SEC_IDX_RECIPES_BY_OUTPUT, recipes.outputIndex()));
-        out.add(CabinSection.raw(CabinFormat.SEC_IDX_MOB_HASH, idxMobHash));
-        out.add(CabinSection.raw(CabinFormat.SEC_IDX_FLUID_HASH, idxFluidHash));
-        out.add(CabinSection.raw(CabinFormat.SEC_IDX_FLUID_RECIPES_BY_OUTPUT, fluidRecipes.outputIndex()));
-        out.add(CabinSection.compressed(CabinFormat.SEC_MACHINE_INDEX, machineIndexBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_SOURCE_TYPE_INDEX, sourceTypeIndexBytes));
-        out.add(CabinSection.compressed(CabinFormat.SEC_MOD_SUMMARY, modSummaryBytes));
+        var out = new ObjectArrayList<CabinSection>(22);
+        out.add(CabinSection.compressed(SEC_META, meta));
+        out.add(CabinSection.compressed(SEC_STRINGS, stringsBytes));
+        out.add(CabinSection.compressed(SEC_ITEMS, itemResult.items()));
+        out.add(CabinSection.compressed(SEC_BASE_DATA, baseAcc.bytes()));
+        out.add(CabinSection.compressed(SEC_SOURCES, sourcesAcc.bytes()));
+        out.add(CabinSection.compressed(SEC_RECIPES, recipes.payload()));
+        out.add(CabinSection.compressed(SEC_USAGE, usageBytes));
+        out.add(CabinSection.compressed(SEC_FLUID_RECIPES, fluidRecipes.payload()));
+        out.add(CabinSection.compressed(SEC_FLUID_USAGE, fluidUsageBytes));
+        out.add(CabinSection.compressed(SEC_MOBS, mobsResult.mobs()));
+        out.add(CabinSection.compressed(SEC_DROPS, dropsBytes));
+        out.add(CabinSection.compressed(SEC_SCC, sccBytes));
+        out.add(CabinSection.compressed(SEC_CATEGORIES, categoriesBytes));
+        out.add(CabinSection.compressed(SEC_FLUIDS, fluidsBytes));
+        out.add(CabinSection.raw(SEC_IDX_ITEM_HASH, idxItemHash));
+        out.add(CabinSection.raw(SEC_IDX_RECIPES_BY_OUTPUT, recipes.outputIndex()));
+        out.add(CabinSection.raw(SEC_IDX_MOB_HASH, idxMobHash));
+        out.add(CabinSection.raw(SEC_IDX_FLUID_HASH, idxFluidHash));
+        out.add(CabinSection.raw(SEC_IDX_FLUID_RECIPES_BY_OUTPUT, fluidRecipes.outputIndex()));
+        out.add(CabinSection.compressed(SEC_MACHINE_INDEX, machineIndexBytes));
+        out.add(CabinSection.compressed(SEC_SOURCE_TYPE_INDEX, sourceTypeIndexBytes));
+        out.add(CabinSection.compressed(SEC_MOD_SUMMARY, modSummaryBytes));
 
         long elapsed = System.currentTimeMillis() - t0;
         ComplexityAnalyzer.LOGGER.info(CABIN_BUILDER, "Built {} sections (items={}, recipes={}, mobs={}, strings={}) in {} ms",
@@ -204,9 +204,8 @@ public final class CabinBuilder {
     }
 
     private byte[] buildCategories() {
-        ComplexityCategory[] cats = ComplexityCategory.values();
-        int catCount = cats.length;
-        int n = orderedItems.size();
+        var cats = ComplexityCategory.values();
+        int catCount = cats.length, n = orderedItems.size();
         var buckets = new ObjectArrayList<LongArrayList>(catCount);
         for (int c = 0; c < catCount; c++) buckets.add(new LongArrayList());
         for (int i = 0; i < n; i++) {
@@ -400,13 +399,11 @@ public final class CabinBuilder {
         buf.i32(recipes.recipeCount());
         buf.i32(itemResult.validItems());
         buf.i32(itemResult.infiniteItems());
-        int machineCount = machineIndexBytes != null && machineIndexBytes.length >= 4
-                ? LeBuf.readI32(machineIndexBytes, 0) : 0;
-        int modCount = modSummaryBytes != null && modSummaryBytes.length >= 4
-                ? LeBuf.readI32(modSummaryBytes, 0) : 0;
+        int machineCount = machineIndexBytes != null && machineIndexBytes.length >= 4 ? LeBuf.readI32(machineIndexBytes, 0) : 0;
+        int modCount = modSummaryBytes != null && modSummaryBytes.length >= 4 ? LeBuf.readI32(modSummaryBytes, 0) : 0;
         buf.i32(machineCount);
         buf.i32(modCount);
-        ComplexityCategory[] cats = ComplexityCategory.values();
+        var cats = ComplexityCategory.values();
         buf.u8(cats.length);
         for (var c : cats) {
             buf.i32(strings.intern(c.getDisplayName()));

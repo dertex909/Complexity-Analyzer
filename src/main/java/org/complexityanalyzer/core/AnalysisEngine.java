@@ -260,38 +260,39 @@ public class AnalysisEngine {
 
     private void initializeResourceSources(ServerLevel serverLevel) {
         var initialSources = new ObjectArrayList<IResourceSource>();
+        var hardcoded = new HardcodedSource();
 
+        initialSources.add(hardcoded);
         initialSources.add(new UniversalLootSource());
         initialSources.add(new MobDropSource(this.mobPropProvider));
         initialSources.add(new BlockBreakAsRecipeSource(this.geoDatabase));
         initialSources.add(new FarmingSource());
         initialSources.add(new VillagerTradeSource());
         initialSources.add(new PassiveProductionSource());
+        initialSources.addAll(addonSources(hardcoded));
 
-        var hardcoded = new HardcodedSource();
-        initialSources.add(hardcoded);
+        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Resource sources configured with {} providers. Initializing all...", initialSources.size());
 
-        var addonSources = new ObjectArrayList<IResourceSource>();
+        for (var source : initialSources) {
+            ComplexityAnalyzer.LOGGER.debug(ANALYSIS_ENGINE, "  - {} (priority: {})", source.getName(), source.getPriority());
+        }
+
+        this.sourceManager = new SourceManager(initialSources);
+        this.sourceManager.initialize(serverLevel);
+
+        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "All resource sources initialized successfully.");
+    }
+
+    private ObjectList<IResourceSource> addonSources(HardcodedSource hardcoded) {
+        var addonSources = new ObjectArrayList<IResourceSource>(0);
         try {
             NeoForge.EVENT_BUS.post(new ComplexityRegistrationEvent(this.mobPropProvider, hardcoded, this.mobPropProvider, addonSources::add));
         } catch (Throwable t) {
             ComplexityAnalyzer.LOGGER.error(ANALYSIS_ENGINE, "An addon threw during ComplexityRegistrationEvent; continuing without it.", t);
         }
-        if (!addonSources.isEmpty()) {
-            ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Registered {} custom resource source(s) from addons.", addonSources.size());
-            initialSources.addAll(addonSources);
-        }
-
-        this.sourceManager = new SourceManager(initialSources);
-
-        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Resource sources configured with {} providers. Initializing all...", initialSources.size());
-        this.sourceManager.initialize(serverLevel);
-
-        if (ComplexityAnalyzer.LOGGER.isDebugEnabled()) for (var source : initialSources) {
-            ComplexityAnalyzer.LOGGER.debug(ANALYSIS_ENGINE, "  - {} (priority: {})", source.getName(), source.getPriority());
-        }
-
-        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "All resource sources initialized successfully.");
+        if (addonSources.isEmpty()) return ObjectLists.emptyList();
+        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Registered {} custom resource source(s) from addons.", addonSources.size());
+        return addonSources;
     }
 
     public void recalculateComplexity() {

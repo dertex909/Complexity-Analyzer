@@ -18,9 +18,7 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import org.complexityanalyzer.command.util.Com;
 
 public final class ComplexityCommand {
     private static final String BASE = "complexity";
@@ -29,10 +27,13 @@ public final class ComplexityCommand {
     private ComplexityCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        return Commands.literal(BASE)
+    public static Com register() {
+        return Com.com(BASE)
                 .then(SystemCommand.register())
-                .then(AnalyzeCommand.register())
+                .then(Com.com("analyze")
+                        .then(AnalyzeCommand.register())
+                        .then(EntityAnalyzeCommand.register())
+                        .then(LootAnalyzeCommand.register()))
                 .then(ExportCommand.register())
                 .then(WebCommand.register())
                 .then(ResourceCommand.register())

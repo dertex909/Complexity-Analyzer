@@ -18,16 +18,13 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import org.complexityanalyzer.cache.util.ManagedCache;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
-import org.complexityanalyzer.command.util.SharedSuggestions;
 import org.complexityanalyzer.config.ComplexityConfig;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.core.ThreadPoolManager;
@@ -39,6 +36,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 import static net.minecraft.ChatFormatting.*;
+import static org.complexityanalyzer.command.util.SharedSuggestions.CACHE_ID;
 
 public final class SystemCommand {
     private static final long BYTES_PER_MB = 1024L * 1024L;
@@ -46,22 +44,17 @@ public final class SystemCommand {
     private SystemCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        var cacheClear = Commands.literal("clear")
-                .requires(source -> source.hasPermission(2))
-                .executes(SystemCommand::executeCacheClearAll)
-                .then(Commands.argument("cache", StringArgumentType.word()).suggests(SharedSuggestions.CACHE_ID)
-                        .executes(SystemCommand::executeCacheClearOne));
-
-        return Commands.literal("system")
-                .then(Commands.literal("status").executes(SystemCommand::executeStatus))
-                .then(Commands.literal("tps").executes(SystemCommand::executeTps))
-                .then(Commands.literal("stats").executes(SystemCommand::executeStats))
-                .then(Commands.literal("threads").requires(source -> source.hasPermission(2)).executes(SystemCommand::executeThreads))
-                .then(Commands.literal("reload").requires(source -> source.hasPermission(2)).executes(SystemCommand::executeReload))
-                .then(Commands.literal("cache")
-                        .then(Commands.literal("info").executes(SystemCommand::executeCacheInfo))
-                        .then(cacheClear));
+    public static Com register() {
+        return Com.com("system")
+                .then("status", SystemCommand::executeStatus)
+                .then("tps", SystemCommand::executeTps)
+                .then("stats", SystemCommand::executeStats)
+                .thenOp("threads", SystemCommand::executeThreads)
+                .thenOp("reload", SystemCommand::executeReload)
+                .then(Com.com("cache")
+                        .then("info", SystemCommand::executeCacheInfo)
+                        .then(Com.op("clear", SystemCommand::executeCacheClearAll)
+                                .then(CACHE_ID, SystemCommand::executeCacheClearOne)));
     }
 
     private static int executeStatus(CommandContext<CommandSourceStack> context) {
@@ -271,12 +264,11 @@ public final class SystemCommand {
         return removed;
     }
 
-    private static int executeCacheClearOne(CommandContext<CommandSourceStack> context) {
+    private static int executeCacheClearOne(CommandContext<CommandSourceStack> context, String id) {
         var source = context.getSource();
         var server = source.getServer();
         var output = new OutputManager(server);
 
-        String id = StringArgumentType.getString(context, "cache");
         var cache = ManagedCache.get(id);
         if (cache == null) {
             output.sendFailure(source, Component.translatable("complexityanalyzer.command.system.cache.unknown", id, String.join(", ", ManagedCache.ids())));

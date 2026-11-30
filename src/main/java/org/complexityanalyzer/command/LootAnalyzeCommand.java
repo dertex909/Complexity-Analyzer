@@ -26,14 +26,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.resource.data.BaseResourceData;
 import org.complexityanalyzer.resource.sources.UniversalLootSource;
 import org.complexityanalyzer.util.ComplexityComparators;
 
+import static org.complexityanalyzer.command.util.SharedSuggestions.LOOT_TABLE;
+
 public class LootAnalyzeCommand {
     private LootAnalyzeCommand() {
+    }
+
+    public static Com register() {
+        return Com.com("loot", LOOT_TABLE, LootAnalyzeCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation lootTableId) {

@@ -18,19 +18,14 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
-import org.complexityanalyzer.command.util.SharedSuggestions;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.geoscan.GeoAnalysisManager;
 import org.complexityanalyzer.geoscan.config.ScanConfig.ScanProfile;
@@ -42,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import static java.util.Locale.ROOT;
 import static net.minecraft.ChatFormatting.*;
 import static net.minecraft.world.level.Level.*;
+import static org.complexityanalyzer.command.util.SharedSuggestions.*;
 
 public final class GeoScanCommands {
     private static final int DEFAULT_CHUNKS = 32;
@@ -50,57 +46,19 @@ public final class GeoScanCommands {
     private GeoScanCommands() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        return Commands.literal("geoscan")
+    public static Com register() {
+        return Com.com("geoscan")
                 .then(buildStartCommand())
-                .then(buildStopCommand())
-                .then(buildStatusCommand())
-                .then(buildClearCommand());
+                .thenOp("stop", ctx -> withManager(ctx, GeoScanCommands::executeStop))
+                .then("status", ctx -> withManager(ctx, GeoScanCommands::executeStatus))
+                .thenOp("clear", GeoScanCommands::executeClear);
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> buildStartCommand() {
-        var forceArg = Commands.argument("force", BoolArgumentType.bool())
-                .executes(ctx -> executeScan(ctx,
-                        IntegerArgumentType.getInteger(ctx, "chunks"),
-                        StringArgumentType.getString(ctx, "profile"),
-                        BoolArgumentType.getBool(ctx, "force")));
-
-        var chunksArg = Commands.argument("chunks", IntegerArgumentType.integer(1, Integer.MAX_VALUE))
-                .executes(ctx -> executeScan(ctx,
-                        IntegerArgumentType.getInteger(ctx, "chunks"),
-                        StringArgumentType.getString(ctx, "profile"),
-                        false))
-                .then(forceArg);
-
-        var profileArg = Commands.argument("profile", StringArgumentType.word())
-                .suggests(SharedSuggestions.GEOSCAN_PROFILE)
-                .executes(ctx -> executeScan(ctx,
-                        DEFAULT_CHUNKS,
-                        StringArgumentType.getString(ctx, "profile"),
-                        false))
-                .then(chunksArg);
-
-        return Commands.literal("start")
-                .requires(source -> source.hasPermission(2))
-                .executes(GeoScanCommands::showProfileHelp)
-                .then(profileArg);
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> buildStopCommand() {
-        return Commands.literal("stop")
-                .requires(source -> source.hasPermission(2))
-                .executes(ctx -> withManager(ctx, GeoScanCommands::executeStop));
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> buildStatusCommand() {
-        return Commands.literal("status")
-                .executes(ctx -> withManager(ctx, GeoScanCommands::executeStatus));
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> buildClearCommand() {
-        return Commands.literal("clear")
-                .requires(source -> source.hasPermission(2))
-                .executes(GeoScanCommands::executeClear);
+    private static Com buildStartCommand() {
+        return Com.op("start", GeoScanCommands::showProfileHelp)
+                .then(Com.arg(GEOSCAN_PROFILE).exec(GEOSCAN_PROFILE, (ctx, profile) -> executeScan(ctx, DEFAULT_CHUNKS, profile, false))
+                        .then(Com.arg(CHUNKS).exec(GEOSCAN_PROFILE, CHUNKS, (ctx, profile, chunks) -> executeScan(ctx, chunks, profile, false))
+                                .then(Com.arg(FORCE).exec(GEOSCAN_PROFILE, CHUNKS, FORCE, (c, p, ch, f) -> executeScan(c, ch, p, f)))));
     }
 
     private static int showProfileHelp(CommandContext<CommandSourceStack> context) {

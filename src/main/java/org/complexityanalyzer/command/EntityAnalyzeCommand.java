@@ -26,6 +26,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.core.GameRegistryManager;
@@ -36,11 +37,16 @@ import org.complexityanalyzer.resource.sources.MobDropSource;
 import org.complexityanalyzer.util.ComplexityComparators;
 
 import static net.minecraft.ChatFormatting.*;
+import static org.complexityanalyzer.command.util.SharedSuggestions.ENTITY;
 
 public final class EntityAnalyzeCommand {
     private static final ResourceLocation PIG_ID = ResourceLocation.withDefaultNamespace("pig");
 
     private EntityAnalyzeCommand() {
+    }
+
+    public static Com register() {
+        return Com.com("entity", ENTITY, EntityAnalyzeCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation entityId) {

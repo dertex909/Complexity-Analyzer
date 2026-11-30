@@ -18,12 +18,11 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.export.cabin.io.CabinBackgroundService;
@@ -41,12 +40,12 @@ public final class WebCommand {
     private WebCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        return Commands.literal("web")
-                .then(Commands.literal("url").executes(ctx -> executeUrl(ctx.getSource(), false))
-                        .then(Commands.literal("link").executes(ctx -> executeUrl(ctx.getSource(), true))))
-                .then(Commands.literal("status").executes(WebCommand::executeStatus))
-                .then(Commands.literal("reload").requires(source -> source.hasPermission(2)).executes(WebCommand::executeReload));
+    public static Com register() {
+        return Com.com("web")
+                .then(Com.com("url", ctx -> executeUrl(ctx.getSource(), false))
+                        .then("link", ctx -> executeUrl(ctx.getSource(), true)))
+                .then("status", WebCommand::executeStatus)
+                .thenOp("reload", WebCommand::executeReload);
     }
 
     private static int executeUrl(CommandSourceStack source, boolean rawLink) {

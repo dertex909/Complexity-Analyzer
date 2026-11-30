@@ -18,21 +18,18 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMaps;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.complexityanalyzer.ComplexityAnalyzer;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
-import org.complexityanalyzer.command.util.SharedSuggestions;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.data.ItemComplexity;
@@ -40,6 +37,7 @@ import org.complexityanalyzer.resource.data.BaseResourceData;
 import org.complexityanalyzer.util.ComplexityComparators;
 
 import static net.minecraft.ChatFormatting.*;
+import static org.complexityanalyzer.command.util.SharedSuggestions.ITEM;
 import static org.complexityanalyzer.util.LogMarkers.ANALYZE_COMMAND;
 
 public final class AnalyzeCommand {
@@ -48,17 +46,8 @@ public final class AnalyzeCommand {
     private AnalyzeCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        return Commands.literal("analyze")
-                .then(Commands.literal("item")
-                        .then(Commands.argument("item", ResourceLocationArgument.id()).suggests(SharedSuggestions.ITEM)
-                                .executes(cmd -> execute(cmd, ResourceLocationArgument.getId(cmd, "item")))))
-                .then(Commands.literal("entity")
-                        .then(Commands.argument("entity", ResourceLocationArgument.id()).suggests(SharedSuggestions.ENTITY)
-                                .executes(cmd -> EntityAnalyzeCommand.execute(cmd, ResourceLocationArgument.getId(cmd, "entity")))))
-                .then(Commands.literal("loot")
-                        .then(Commands.argument("loot_table", ResourceLocationArgument.id()).suggests(SharedSuggestions.LOOT_TABLE)
-                                .executes(ctx -> LootAnalyzeCommand.execute(ctx, ResourceLocationArgument.getId(ctx, "loot_table")))));
+    public static Com register() {
+        return Com.com("item", ITEM, AnalyzeCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation itemId) {

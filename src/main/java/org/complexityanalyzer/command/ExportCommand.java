@@ -18,22 +18,15 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.ArgumentBuilder;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import org.complexityanalyzer.ComplexityAnalyzer;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
-import org.complexityanalyzer.command.util.SharedSuggestions;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.core.ThreadPoolManager;
 import org.complexityanalyzer.export.format.ComplexityExporter;
@@ -45,115 +38,104 @@ import java.nio.file.Path;
 
 import static java.util.Locale.ROOT;
 import static net.minecraft.ChatFormatting.*;
+import static org.complexityanalyzer.command.util.Com.*;
+import static org.complexityanalyzer.command.util.SharedSuggestions.*;
 import static org.complexityanalyzer.util.LogMarkers.EXPORT_COMMAND;
 
 public final class ExportCommand {
-
     private ExportCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        return Commands.literal("export")
-                .requires(source -> source.hasPermission(2))
-                .then(buildBranch("items", SharedSuggestions.EXPORT_CATEGORY, "item_id", SharedSuggestions.ITEM,
+    public static Com register() {
+        return op("export")
+                .then(buildBranch("items", EXPORT_CATEGORY, ITEM.named("item_id"),
                         ExportCommand::executeAllItems,
                         ExportCommand::executeItemsByCategory,
                         ExportCommand::executeTopItems,
                         ExportCommand::executeSingleItem))
-                .then(buildBranch("mobs", SharedSuggestions.EXPORT_MOB_CATEGORY, "mob_id", SharedSuggestions.ENTITY,
+                .then(buildBranch("mobs", EXPORT_MOB_CATEGORY, ENTITY.named("mob_id"),
                         ExportCommand::executeAllMobs,
                         ExportCommand::executeMobsByCategory,
                         ExportCommand::executeTopMobs,
                         ExportCommand::executeSingleMob));
     }
 
-    private static ArgumentBuilder<CommandSourceStack, ?> buildBranch(String name, SuggestionProvider<CommandSourceStack> categorySuggestions,
-                                                                      String idArg, SuggestionProvider<CommandSourceStack> idSuggestions,
-                                                                      Command<CommandSourceStack> onAll, ArgCommand<String> onCategory,
-                                                                      ArgCommand<Integer> onTop, ArgCommand<String> onSingle) {
-        var category = Commands.argument("category_name", StringArgumentType.word()).suggests(categorySuggestions)
-                .executes(ctx -> onCategory.run(ctx, StringArgumentType.getString(ctx, "category_name")));
-
-        var top = Commands.argument("count", IntegerArgumentType.integer(1, 1000))
-                .executes(ctx -> onTop.run(ctx, IntegerArgumentType.getInteger(ctx, "count")));
-
-        var single = Commands.argument(idArg, ResourceLocationArgument.id()).suggests(idSuggestions)
-                .executes(ctx -> onSingle.run(ctx, ResourceLocationArgument.getId(ctx, idArg).toString()));
-
-        var format = Commands.argument("format", StringArgumentType.word()).suggests(SharedSuggestions.EXPORT_FORMAT)
-                .then(Commands.literal("all").executes(onAll))
-                .then(Commands.literal("category").then(category))
-                .then(Commands.literal("top").then(top))
-                .then(Commands.literal("single").then(single));
-
-        return Commands.literal(name).then(format);
+    private static Com buildBranch(String name, Param<String> categoryParam, Param<ResourceLocation> idParam,
+                                   Fn1<String> onAll, Fn2<String, String> onCategory,
+                                   Fn2<String, Integer> onTop, Fn2<String, ResourceLocation> onSingle) {
+        return com(name).then(arg(EXPORT_FORMAT)
+                .then(com("all").exec(EXPORT_FORMAT, onAll))
+                .then(com("category").then(arg(categoryParam).exec(EXPORT_FORMAT, categoryParam, onCategory)))
+                .then(com("top").then(arg(COUNT).exec(EXPORT_FORMAT, COUNT, onTop)))
+                .then(com("single").then(arg(idParam).exec(EXPORT_FORMAT, idParam, onSingle))));
     }
 
-    public static int executeAllItems(CommandContext<CommandSourceStack> context) {
-        return runAsyncExport(context, "💾", "complexityanalyzer.command.export.full_item_header", AQUA,
+    public static int executeAllItems(CommandContext<CommandSourceStack> context, String formatId) {
+        return runAsyncExport(context, formatId, "💾", "complexityanalyzer.command.export.full_item_header", AQUA,
                 null, "Full item export", ComplexityExporter::exportAllItems);
     }
 
-    public static int executeItemsByCategory(CommandContext<CommandSourceStack> context, String categoryName) {
-        return runAsyncExport(context, "📦", "complexityanalyzer.command.export.item_category_header", GOLD,
+    public static int executeItemsByCategory(CommandContext<CommandSourceStack> context, String formatId, String categoryName) {
+        return runAsyncExport(context, formatId, "📦", "complexityanalyzer.command.export.item_category_header", GOLD,
                 new ExportDetail("📋", "complexityanalyzer.command.export.category_label", categoryName, YELLOW),
                 "Item category export", ComplexityExporter::exportItemsByCategory, categoryName);
     }
 
-    public static int executeTopItems(CommandContext<CommandSourceStack> context, int count) {
-        return runAsyncExport(context, "🏆", "complexityanalyzer.command.export.top_items_header", GOLD,
+    public static int executeTopItems(CommandContext<CommandSourceStack> context, String formatId, int count) {
+        return runAsyncExport(context, formatId, "🏆", "complexityanalyzer.command.export.top_items_header", GOLD,
                 new ExportDetail("🔢", "complexityanalyzer.command.export.count_label", count, AQUA),
                 "Top items export", ComplexityExporter::exportTopItems, count);
     }
 
-    public static int executeSingleItem(CommandContext<CommandSourceStack> context, String itemId) {
-        return runAsyncExport(context, "📄", "complexityanalyzer.command.export.single_item_header", AQUA,
-                new ExportDetail("🏷", "complexityanalyzer.command.export.item_label", itemId, WHITE),
-                "Single item export", ComplexityExporter::exportSingleItem, itemId);
+    public static int executeSingleItem(CommandContext<CommandSourceStack> context, String formatId, ResourceLocation itemId) {
+        var id = itemId.toString();
+        return runAsyncExport(context, formatId, "📄", "complexityanalyzer.command.export.single_item_header", AQUA,
+                new ExportDetail("🏷", "complexityanalyzer.command.export.item_label", id, WHITE),
+                "Single item export", ComplexityExporter::exportSingleItem, id);
     }
 
-    public static int executeAllMobs(CommandContext<CommandSourceStack> context) {
-        var formatName = StringArgumentType.getString(context, "format").toUpperCase(ROOT);
-        return runAsyncExport(context, "🧟", "complexityanalyzer.command.export.all_mobs_header", RED,
-                new ExportDetail("📋", "complexityanalyzer.command.export.format_label", formatName, AQUA),
+    public static int executeAllMobs(CommandContext<CommandSourceStack> context, String formatId) {
+        return runAsyncExport(context, formatId, "🧟", "complexityanalyzer.command.export.all_mobs_header", RED,
+                new ExportDetail("📋", "complexityanalyzer.command.export.format_label", formatId.toUpperCase(ROOT), AQUA),
                 "All mobs export", ComplexityExporter::exportAllMobs);
     }
 
-    public static int executeMobsByCategory(CommandContext<CommandSourceStack> context, String categoryName) {
-        return runAsyncExport(context, "📦", "complexityanalyzer.command.export.mob_category_header", GOLD,
+    public static int executeMobsByCategory(CommandContext<CommandSourceStack> context, String formatId, String categoryName) {
+        return runAsyncExport(context, formatId, "📦", "complexityanalyzer.command.export.mob_category_header", GOLD,
                 new ExportDetail("📋", "complexityanalyzer.command.export.category_label", categoryName, YELLOW),
                 "Mob category export", ComplexityExporter::exportMobsByCategory, categoryName);
     }
 
-    public static int executeTopMobs(CommandContext<CommandSourceStack> context, int count) {
-        return runAsyncExport(context, "🏆", "complexityanalyzer.command.export.top_mobs_header", GOLD,
+    public static int executeTopMobs(CommandContext<CommandSourceStack> context, String formatId, int count) {
+        return runAsyncExport(context, formatId, "🏆", "complexityanalyzer.command.export.top_mobs_header", GOLD,
                 new ExportDetail("🔢", "complexityanalyzer.command.export.count_label", count, AQUA),
                 "Top mobs export", ComplexityExporter::exportTopMobs, count);
     }
 
-    public static int executeSingleMob(CommandContext<CommandSourceStack> context, String mobId) {
-        return runAsyncExport(context, "📄", "complexityanalyzer.command.export.single_mob_header", AQUA,
-                new ExportDetail("🧟", "complexityanalyzer.command.export.mob_label", mobId, WHITE),
-                "Single mob export", ComplexityExporter::exportSingleMob, mobId);
+    public static int executeSingleMob(CommandContext<CommandSourceStack> context, String formatId, ResourceLocation mobId) {
+        var id = mobId.toString();
+        return runAsyncExport(context, formatId, "📄", "complexityanalyzer.command.export.single_mob_header", AQUA,
+                new ExportDetail("🧟", "complexityanalyzer.command.export.mob_label", id, WHITE),
+                "Single mob export", ComplexityExporter::exportSingleMob, id);
     }
 
-    private static <T> int runAsyncExport(CommandContext<CommandSourceStack> context, String icon, String headerKey,
-                                          ChatFormatting headerColor, @Nullable ExportDetail detail,
-                                          String exportType, ParameterizedExportAction<T> action, T arg) {
-        return runAsyncExport(context, icon, headerKey, headerColor, detail, exportType,
+    private static <T> int runAsyncExport(CommandContext<CommandSourceStack> context, String formatId,
+                                          String icon, String headerKey, ChatFormatting headerColor,
+                                          @Nullable ExportDetail detail, String exportType,
+                                          ParameterizedExportAction<T> action, T arg) {
+        return runAsyncExport(context, formatId, icon, headerKey, headerColor, detail, exportType,
                 (server, engine, fmt) -> action.run(server, engine, fmt, arg));
     }
 
-    private static int runAsyncExport(CommandContext<CommandSourceStack> context, String icon, String headerKey,
-                                      ChatFormatting headerColor, @Nullable ExportDetail detail,
-                                      String exportType, ExportAction action) {
+    private static int runAsyncExport(CommandContext<CommandSourceStack> context, String formatId,
+                                      String icon, String headerKey, ChatFormatting headerColor,
+                                      @Nullable ExportDetail detail, String exportType, ExportAction action) {
         var source = context.getSource();
         var server = source.getServer();
         var output = new OutputManager(server);
         var engine = AnalysisEngine.getInstance();
         if (!engine.isReady()) return sendEngineNotReady(output, source, engine);
 
-        var formatId = StringArgumentType.getString(context, "format");
         var format = ExportFormats.get(formatId);
         if (format == null) {
             output.sendFailure(source, Component.translatable("complexityanalyzer.command.export.invalid_format", formatId));
@@ -204,11 +186,6 @@ public final class ExportCommand {
         output.sendFailure(source, Component.translatable("complexityanalyzer.command.export.failed", exportType, reason));
         output.sendFooter(source);
         ComplexityAnalyzer.LOGGER.error(EXPORT_COMMAND, "Error exporting {}", exportType, e);
-    }
-
-    @FunctionalInterface
-    private interface ArgCommand<T> {
-        int run(CommandContext<CommandSourceStack> context, T arg);
     }
 
     @FunctionalInterface

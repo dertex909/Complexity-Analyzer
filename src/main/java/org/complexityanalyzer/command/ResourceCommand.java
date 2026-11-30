@@ -18,33 +18,30 @@
 
 package org.complexityanalyzer.command;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMaps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.complexityanalyzer.ComplexityAnalyzer;
+import org.complexityanalyzer.command.util.Com;
 import org.complexityanalyzer.command.util.OutputManager;
-import org.complexityanalyzer.command.util.SharedSuggestions;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.resource.data.BaseResourceData;
 
 import static net.minecraft.world.item.Items.AIR;
+import static org.complexityanalyzer.command.util.SharedSuggestions.ITEM;
 import static org.complexityanalyzer.util.LogMarkers.RESOURCE_COMMAND;
 
 public final class ResourceCommand {
     private ResourceCommand() {
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        return Commands.literal("resource")
-                .then(Commands.argument("item", ResourceLocationArgument.id()).suggests(SharedSuggestions.ITEM).executes(cmd -> ResourceCommand.execute(cmd, ResourceLocationArgument.getId(cmd, "item"))));
+    public static Com register() {
+        return Com.com("resource", ITEM, ResourceCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation itemId) {

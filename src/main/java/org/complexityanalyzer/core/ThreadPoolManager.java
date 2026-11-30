@@ -66,8 +66,7 @@ public final class ThreadPoolManager implements AutoCloseable {
         var threadCounter = new AtomicInteger();
 
         this.computePool = new ThreadPoolExecutor(
-                parallelism,
-                parallelism,
+                parallelism, parallelism,
                 KEEP_ALIVE_SECONDS, TimeUnit.SECONDS,
                 new LinkedBlockingQueue<>(QUEUE_CAPACITY),
                 r -> {

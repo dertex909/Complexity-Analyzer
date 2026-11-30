@@ -140,7 +140,9 @@ public class GeoAnalysisManager {
 
                 if (phase == ScanMetadata.ScanPhase.REFINING) {
                     ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Previous refinement did not finish; resuming from saved scan data.");
-                    dataRefiner.refine(analysisEngine::onGeoScanFinished);
+                    dataRefiner.refine(() -> {
+                        if (!isShutdown.get()) analysisEngine.reloadAsync(server.overworld());
+                    });
                     return;
                 }
 
@@ -324,7 +326,7 @@ public class GeoAnalysisManager {
             if (!isShutdown.get()) {
                 ComplexityAnalyzer.LOGGER.info(GEO_ANALYSIS_MANAGER, "Refinement complete! Invalidating session.");
                 coordinator.invalidateCurrentSession();
-                analysisEngine.onGeoScanFinished();
+                analysisEngine.reloadAsync(server.overworld());
             }
         });
     }

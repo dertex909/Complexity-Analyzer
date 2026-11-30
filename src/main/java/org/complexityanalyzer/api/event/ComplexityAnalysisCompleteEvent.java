@@ -33,18 +33,13 @@ import org.complexityanalyzer.api.ComplexityAnalyzerAPI;
  *     double diamond = api.items().getComplexity(Items.DIAMOND);
  * }
  * }</pre>
- *
- * <p>Use {@link #isReload()} to tell the initial server-start build ({@code false}) from later rebuilds
- * ({@code true}).
  */
 public class ComplexityAnalysisCompleteEvent extends Event {
 
     private final ComplexityAnalyzerAPI api;
-    private final boolean reload;
 
-    public ComplexityAnalysisCompleteEvent(ComplexityAnalyzerAPI api, boolean reload) {
+    public ComplexityAnalysisCompleteEvent(ComplexityAnalyzerAPI api) {
         this.api = api;
-        this.reload = reload;
     }
 
     /**
@@ -52,12 +47,5 @@ public class ComplexityAnalysisCompleteEvent extends Event {
      */
     public ComplexityAnalyzerAPI api() {
         return api;
-    }
-
-    /**
-     * @return {@code true} if this was a rebuild rather than the first build.
-     */
-    public boolean isReload() {
-        return reload;
     }
 }

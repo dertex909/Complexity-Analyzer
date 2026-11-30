@@ -122,7 +122,7 @@ public class AnalysisEngine {
 
         this.server = serverLevel.getServer();
         analysisCancelled.set(false);
-        submitBuild(serverLevel, true, onComplete);
+        submitBuild(serverLevel, onComplete);
     }
 
     private void resetFailedToIdle() {
@@ -135,24 +135,22 @@ public class AnalysisEngine {
         }
     }
 
-    private void submitBuild(ServerLevel level, boolean fullRebuild, Runnable onComplete) {
+    private void submitBuild(ServerLevel level, Runnable onComplete) {
         final long gen = analysisGeneration.incrementAndGet();
-        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Starting {} on {} threads...", fullRebuild ? "full build" : "geo refresh",
-                ThreadPoolManager.getInstance().getParallelism());
-        var task = ThreadPoolManager.getInstance().getComputePool().submit(() -> runBuild(level, fullRebuild, gen, onComplete));
+        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Starting full build on {} threads...", ThreadPoolManager.getInstance().getParallelism());
+        var task = ThreadPoolManager.getInstance().getComputePool().submit(() -> runBuild(level, gen, onComplete));
         currentAnalysisTask.set(task);
     }
 
-    private void runBuild(ServerLevel level, boolean fullRebuild, long gen, Runnable onComplete) {
+    private void runBuild(ServerLevel level, long gen, Runnable onComplete) {
         try (var ignored = ProbeScope.open()) {
             if (!setStateIfCurrent(gen, State.ANALYZING, false)) return;
 
-            if (fullRebuild) {
-                buildGraph(level);
-                if (abort(gen)) return;
-                initializeCoreProviders(level);
-                if (abort(gen)) return;
-            }
+            buildGraph(level);
+            if (abort(gen)) return;
+
+            initializeCoreProviders(level);
+            if (abort(gen)) return;
 
             initializeResourceSources(level);
             if (abort(gen)) return;
@@ -160,12 +158,12 @@ public class AnalysisEngine {
             recalculateComplexity();
             if (abort(gen)) return;
 
-            if (fullRebuild) startGeoScanIfNeeded();
+            startGeoScanIfNeeded();
 
             if (setStateIfCurrent(gen, State.READY, false)) {
                 ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "=== Analysis complete. Mod is operational. ===");
                 safeRunCallback(onComplete);
-                fireAnalysisComplete(!fullRebuild);
+                fireAnalysisComplete();
             }
         } catch (Throwable e) {
             if (isInterrupted() || isSuperseded(gen)) {
@@ -177,12 +175,12 @@ public class AnalysisEngine {
         }
     }
 
-    private void fireAnalysisComplete(boolean reload) {
+    private void fireAnalysisComplete() {
         var api = ComplexityAnalyzerAPI.Holder.peek();
         if (api == null) return;
         this.server.execute(() -> {
             try {
-                NeoForge.EVENT_BUS.post(new ComplexityAnalysisCompleteEvent(api, reload));
+                NeoForge.EVENT_BUS.post(new ComplexityAnalysisCompleteEvent(api));
             } catch (Throwable t) {
                 ComplexityAnalyzer.LOGGER.error(ANALYSIS_ENGINE, "An addon threw during ComplexityAnalysisCompleteEvent.", t);
             }
@@ -324,21 +322,6 @@ public class AnalysisEngine {
         ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "All systems refreshed with new data.");
     }
 
-    public void onGeoScanFinished() {
-        refreshGeoData("Geo-scan finished.");
-    }
-
-    private void refreshGeoData(String reason) {
-        if (!isReady() || isShuttingDown.get()) {
-            ComplexityAnalyzer.LOGGER.warn(ANALYSIS_ENGINE, "Ignoring geo refresh ({}): engine not ready.", reason);
-            return;
-        }
-        var srv = this.server;
-        if (srv == null) return;
-        ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "{} Rebuilding geo-dependent data...", reason);
-        submitBuild(srv.overworld(), false, null);
-    }
-
     public ComplexityCache getComplexityCache() {
         return this.complexityCache;
     }
@@ -383,7 +366,8 @@ public class AnalysisEngine {
             return;
         }
         geoDB.clear();
-        refreshGeoData("GeoDatabase cleared.");
+        var srv = this.server;
+        if (srv != null) reloadAsync(srv.overworld());
     }
 
     public boolean isReady() {

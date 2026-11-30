@@ -53,7 +53,6 @@ import org.complexityanalyzer.util.ProbeScope;
 import org.complexityanalyzer.util.Scope;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -348,11 +347,6 @@ public class AnalysisEngine {
             var geoDB = this.geoDatabase;
             if (geoDB != null) this.geoManager = new GeoAnalysisManager(server, geoDB, this);
         }
-    }
-
-    public Executor getBackgroundExecutor() {
-        if (isShuttingDown.get()) return null;
-        return ThreadPoolManager.getInstance().getComputePool();
     }
 
     public void clearGeoDatabase() {

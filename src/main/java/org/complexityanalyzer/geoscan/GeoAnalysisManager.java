@@ -32,6 +32,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.complexityanalyzer.ComplexityAnalyzer;
 import org.complexityanalyzer.command.util.OutputManager;
 import org.complexityanalyzer.core.AnalysisEngine;
+import org.complexityanalyzer.core.ThreadPoolManager;
 import org.complexityanalyzer.geoscan.config.ScanConfig;
 import org.complexityanalyzer.geoscan.config.ScanConfig.ScanProfile;
 import org.complexityanalyzer.geoscan.data.ScanMetadata;
@@ -120,35 +121,26 @@ public class GeoAnalysisManager {
     public void startInitialScanIfNeeded() {
         if (isShutdown.get()) return;
 
-        var executor = analysisEngine.getBackgroundExecutor();
-        if (executor == null) {
-            ComplexityAnalyzer.LOGGER.error(GEO_ANALYSIS_MANAGER, "Cannot start initial scan, executor not ready!");
-            return;
-        }
-
         try {
-            executor.execute(() -> {
+            ThreadPoolManager.getInstance().getComputePool().execute(() -> {
                 if (isShutdown.get()) return;
-
-                var phase = database.getScanPhase();
-
-                if (phase == ScanMetadata.ScanPhase.COMPLETE) {
-                    ComplexityAnalyzer.LOGGER.info(GEO_ANALYSIS_MANAGER, "Geo-scan complete. Database is fully optimized.");
-                    database.loadAll();
-                    return;
-                }
-
-                if (phase == ScanMetadata.ScanPhase.REFINING) {
-                    ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Previous refinement did not finish; resuming from saved scan data.");
-                    dataRefiner.refine(() -> {
-                        if (!isShutdown.get()) analysisEngine.reloadAsync(server.overworld());
-                    });
-                    return;
-                }
-
-                if (phase == ScanMetadata.ScanPhase.RECONNAISSANCE) {
-                    ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Previous reconnaissance was incomplete; resetting the scan phase.");
-                    database.setScanPhase(ScanMetadata.ScanPhase.IDLE);
+                switch (database.getScanPhase()) {
+                    case COMPLETE -> {
+                        ComplexityAnalyzer.LOGGER.info(GEO_ANALYSIS_MANAGER, "Geo-scan complete. Database is fully optimized.");
+                        database.loadAll();
+                        return;
+                    }
+                    case REFINING -> {
+                        ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Previous refinement did not finish; resuming from saved scan data.");
+                        dataRefiner.refine(() -> {
+                            if (!isShutdown.get()) analysisEngine.reloadAsync(server.overworld());
+                        });
+                        return;
+                    }
+                    case RECONNAISSANCE -> {
+                        ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Previous reconnaissance was incomplete; resetting the scan phase.");
+                        database.setScanPhase(ScanMetadata.ScanPhase.IDLE);
+                    }
                 }
 
                 startScanImmediately(32, null, ScanProfile.NORMAL);
@@ -261,17 +253,11 @@ public class GeoAnalysisManager {
 
     private void startScanInternal(int chunksPerBiome, @Nullable String initiatorName, ScanProfile profile) {
         if (isShutdown.get()) return;
-
         countdownTicks.set(-1);
-        var executor = analysisEngine.getBackgroundExecutor();
-        if (executor == null) {
-            ComplexityAnalyzer.LOGGER.error(GEO_ANALYSIS_MANAGER, "Cannot start scan, background executor not available!");
-            return;
-        }
 
         try {
             var session = coordinator.createSession(chunksPerBiome, profile, initiatorName);
-            executor.execute(() -> runBackgroundScanSetup(session));
+            ThreadPoolManager.getInstance().getComputePool().execute(() -> runBackgroundScanSetup(session));
         } catch (RejectedExecutionException e) {
             ComplexityAnalyzer.LOGGER.warn(GEO_ANALYSIS_MANAGER, "Background executor rejected scan task.");
         }

@@ -21,6 +21,8 @@ package org.complexityanalyzer.util;
 import com.github.luben.zstd.ZstdInputStream;
 import com.github.luben.zstd.ZstdOutputStream;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectLists;
 import net.minecraft.server.MinecraftServer;
 import org.complexityanalyzer.ComplexityAnalyzer;
 import org.jetbrains.annotations.NotNull;
@@ -132,15 +134,15 @@ public final class FileManager {
         return Files.readString(source, UTF_8);
     }
 
-    public static @NotNull ObjectArrayList<String> readLines(@Nullable Path source) throws IOException {
+    public static @NotNull ObjectList<String> readLines(@Nullable Path source) throws IOException {
+        if (!isRegularFile(source)) return ObjectLists.emptyList();
         var lines = new ObjectArrayList<String>();
-        if (!isRegularFile(source)) return lines;
 
         try (var reader = Files.newBufferedReader(source, UTF_8)) {
             String line;
             while ((line = reader.readLine()) != null) lines.add(line);
         }
-        return lines;
+        return ObjectLists.unmodifiable(lines);
     }
 
     public static void appendLines(@NotNull Path target, @NotNull Iterable<String> lines) throws IOException {
@@ -186,14 +188,14 @@ public final class FileManager {
         return Files.getLastModifiedTime(path);
     }
 
-    public static @NotNull ObjectArrayList<Path> list(@Nullable Path dir) throws IOException {
+    public static @NotNull ObjectList<Path> list(@Nullable Path dir) throws IOException {
+        if (!isDirectory(dir)) return ObjectLists.emptyList();
         var paths = new ObjectArrayList<Path>();
-        if (!isDirectory(dir)) return paths;
 
         try (var ds = Files.newDirectoryStream(dir)) {
             for (var p : ds) paths.add(p);
         }
-        return paths;
+        return ObjectLists.unmodifiable(paths);
     }
 
     public static void walkDirectories(@NotNull Path root, @NotNull Consumer<Path> action) {

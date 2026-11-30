@@ -31,18 +31,16 @@ public record FluidIngredientSlot(ObjectList<Fluid> fluidVariants, int amount) {
     private static final ConcurrentHashMap<FluidIngredientSlot, FluidIngredientSlot> INTERN_CACHE = new ConcurrentHashMap<>(2048);
 
     public FluidIngredientSlot(ObjectList<Fluid> fluidVariants, int amount) {
-        ObjectList<Fluid> finalVariants;
+        this.amount = amount;
         if (fluidVariants == null || fluidVariants.isEmpty()) {
-            finalVariants = ObjectLists.emptyList();
+            this.fluidVariants = ObjectLists.emptyList();
         } else if (fluidVariants.size() == 1) {
-            finalVariants = ObjectLists.singleton(fluidVariants.getFirst());
+            this.fluidVariants = ObjectLists.singleton(fluidVariants.getFirst());
         } else {
             var sorted = new ObjectArrayList<>(fluidVariants);
             sorted.sort(ComplexityComparators.FLUID_BY_ID);
-            finalVariants = ObjectLists.unmodifiable(sorted);
+            this.fluidVariants = ObjectLists.unmodifiable(sorted);
         }
-        this.fluidVariants = finalVariants;
-        this.amount = amount;
     }
 
     public static FluidIngredientSlot intern(FluidIngredientSlot slot) {

@@ -227,11 +227,10 @@ public final class SystemCommand {
 
         try {
             var modified = FileManager.getLastModifiedTime(file).toInstant();
-            long ageSeconds = Math.max(0L, Duration.between(modified, Instant.now()).getSeconds());
-            var age = FormatUtils.formatDurationSeconds(ageSeconds);
-            long size = FileManager.getSize(file);
+            var age = FormatUtils.formatDurationSeconds(Math.max(0L, Duration.between(modified, Instant.now()).getSeconds()));
+            var size = FormatUtils.humanBytes(FileManager.getSize(file));
             var status = Component.translatable("complexityanalyzer.command.system.cache.status.present").withStyle(GREEN);
-            var details = Component.translatable("complexityanalyzer.command.system.cache.status.details", FormatUtils.humanBytes(size), age).withStyle(style -> style.withColor(GRAY).withBold(false));
+            var details = Component.translatable("complexityanalyzer.command.system.cache.status.details", size, age).withStyle(style -> style.withColor(GRAY).withBold(false));
             var path = Component.literal(file.toString()).withStyle(style -> style.withColor(DARK_GRAY).withBold(false));
             var fullValue = Component.empty().append(status).append(" ").append(details).append(" ").append(path);
 

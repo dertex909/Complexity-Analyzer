@@ -212,26 +212,26 @@ public class GameRegistryManager {
     }
 
     public static ObjectList<ResourceLocation> getItemIds() {
-        return ALL_ITEM_IDS;
+        return ObjectLists.unmodifiable(ALL_ITEM_IDS);
     }
 
     public static ObjectList<Block> getAllBlocks() {
-        return ALL_BLOCKS;
+        return ObjectLists.unmodifiable(ALL_BLOCKS);
     }
 
     public static ObjectList<Item> getAllItems() {
-        return ALL_ITEMS;
+        return ObjectLists.unmodifiable(ALL_ITEMS);
     }
 
     public static ObjectList<Fluid> getAllFluids() {
-        return ALL_FLUIDS;
+        return ObjectLists.unmodifiable(ALL_FLUIDS);
     }
 
     public static ObjectList<EntityType<?>> getAllEntityTypes() {
-        return ALL_ENTITY_TYPES;
+        return ObjectLists.unmodifiable(ALL_ENTITY_TYPES);
     }
 
     public static ObjectList<RecipeType<?>> getAllRecipeTypes() {
-        return ALL_RECIPE_TYPES;
+        return ObjectLists.unmodifiable(ALL_RECIPE_TYPES);
     }
 }

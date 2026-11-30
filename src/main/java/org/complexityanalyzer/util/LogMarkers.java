@@ -18,10 +18,12 @@
 
 package org.complexityanalyzer.util;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.slf4j.Marker;
 
 import static org.slf4j.MarkerFactory.getMarker;
 
+@ApiStatus.Internal
 public final class LogMarkers {
     public static final Marker COMPLEXITY_CALCULATOR = getMarker("ComplexityCalculator");
     public static final Marker SCC_DAG_SOLVER = getMarker("SccCondensedSolver");

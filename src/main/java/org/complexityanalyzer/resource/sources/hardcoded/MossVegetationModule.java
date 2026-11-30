@@ -32,7 +32,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConf
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import org.complexityanalyzer.api.IHardcodedSourceRegistry;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 
+@ApiStatus.Internal
 public final class MossVegetationModule {
 
     private MossVegetationModule() {

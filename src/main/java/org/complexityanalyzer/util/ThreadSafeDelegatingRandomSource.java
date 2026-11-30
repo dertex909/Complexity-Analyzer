@@ -21,8 +21,10 @@ package org.complexityanalyzer.util;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import org.complexityanalyzer.core.ThreadPoolManager;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
+@ApiStatus.Internal
 public class ThreadSafeDelegatingRandomSource implements RandomSource {
     private final RandomSource original;
     private final ThreadLocal<RandomSource> threadLocalRandom;

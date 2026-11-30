@@ -23,9 +23,11 @@ import org.complexityanalyzer.api.IHardcodedSourceRegistry;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.mixin.Accessors.ConcretePowderBlockAccessor;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 
 import static net.minecraft.world.item.Items.AIR;
 
+@ApiStatus.Internal
 public final class ConcreteModule {
 
     private ConcreteModule() {

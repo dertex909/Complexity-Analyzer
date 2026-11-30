@@ -21,6 +21,7 @@ package org.complexityanalyzer.core;
 import org.complexityanalyzer.ComplexityAnalyzer;
 import org.complexityanalyzer.config.ComplexityConfig;
 import org.complexityanalyzer.util.Scope;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -30,6 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.complexityanalyzer.util.LogMarkers.THREAD_POOL_MANAGER;
 
+@ApiStatus.Internal
 public final class ThreadPoolManager implements AutoCloseable {
 
     private static final int QUEUE_CAPACITY = 10_000;

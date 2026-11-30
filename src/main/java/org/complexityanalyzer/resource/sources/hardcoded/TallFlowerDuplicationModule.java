@@ -25,7 +25,9 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import org.complexityanalyzer.api.IHardcodedSourceRegistry;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 
+@ApiStatus.Internal
 public final class TallFlowerDuplicationModule {
 
     private TallFlowerDuplicationModule() {

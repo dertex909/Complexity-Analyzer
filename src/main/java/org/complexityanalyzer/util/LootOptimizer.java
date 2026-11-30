@@ -30,9 +30,11 @@ import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 import org.complexityanalyzer.mixin.Accessors.CompositeLootItemConditionAccessor;
 import org.complexityanalyzer.mixin.Accessors.LootModifierAccessor;
 import org.complexityanalyzer.mixin.Accessors.LootTableIdConditionAccessor;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Collection;
 
+@ApiStatus.Internal
 public class LootOptimizer {
 
     private static volatile ObjectOpenHashSet<ResourceLocation> targetedTables = new ObjectOpenHashSet<>();

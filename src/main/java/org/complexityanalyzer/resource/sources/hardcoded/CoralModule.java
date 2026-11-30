@@ -27,10 +27,12 @@ import org.complexityanalyzer.mixin.Accessors.CoralFanBlockAccessor;
 import org.complexityanalyzer.mixin.Accessors.CoralPlantBlockAccessor;
 import org.complexityanalyzer.mixin.Accessors.CoralWallFanBlockAccessor;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.world.item.Items.AIR;
 
+@ApiStatus.Internal
 public final class CoralModule {
 
     private CoralModule() {

@@ -120,27 +120,20 @@ public interface ComplexityAnalyzerAPI {
      */
     IRenewableRegistry renewables();
 
-    /**
-     * Internal holder for the singleton. Set by the Complexity Analyzer core; addons must not call
-     * {@link #install}/{@link #uninstall}.
-     */
     @ApiStatus.Internal final class Holder {
         private static volatile ComplexityAnalyzerAPI instance;
 
         private Holder() {
         }
 
-        @ApiStatus.Internal
         public static void install(ComplexityAnalyzerAPI api) {
             instance = api;
         }
 
-        @ApiStatus.Internal
         public static void uninstall() {
             instance = null;
         }
 
-        @ApiStatus.Internal
         @Nullable
         public static ComplexityAnalyzerAPI peek() {
             return instance;

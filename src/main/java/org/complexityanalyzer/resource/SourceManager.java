@@ -28,6 +28,7 @@ import org.complexityanalyzer.ComplexityAnalyzer;
 import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.resource.data.BaseResourceData;
 import org.complexityanalyzer.util.ComplexityComparators;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,6 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.complexityanalyzer.util.LogMarkers.RESOURCE_SOURCE_MANAGER;
 
+@ApiStatus.Internal
 public class SourceManager {
     private static final Object NULL_SENTINEL = new Object();
     private final ObjectList<IResourceSource> sources;

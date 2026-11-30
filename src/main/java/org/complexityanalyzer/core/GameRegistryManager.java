@@ -31,10 +31,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.complexityanalyzer.ComplexityAnalyzer;
+import org.jetbrains.annotations.ApiStatus;
 
 import static net.minecraft.world.item.Items.AIR;
 import static org.complexityanalyzer.util.LogMarkers.GAME_REGISTRY_MANAGER;
 
+@ApiStatus.Internal
 public class GameRegistryManager {
 
     private static final Object2ObjectMap<ResourceLocation, Block> BLOCK_MAP = new Object2ObjectOpenHashMap<>();

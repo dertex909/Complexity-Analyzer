@@ -26,10 +26,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.filter.AbstractFilter;
+import org.jetbrains.annotations.ApiStatus;
 
 import static org.apache.logging.log4j.Level.ERROR;
 import static org.apache.logging.log4j.Level.WARN;
 
+@ApiStatus.Internal
 public final class LogFilter extends AbstractFilter implements AutoCloseable {
 
     private static final String MARKER_DISTXFORM = "DISTXFORM";

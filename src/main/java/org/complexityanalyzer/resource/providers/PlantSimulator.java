@@ -48,6 +48,7 @@ import org.complexityanalyzer.ComplexityAnalyzer;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.util.ProbeScope;
 import org.complexityanalyzer.util.Scope;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -55,6 +56,7 @@ import java.util.UUID;
 
 import static org.complexityanalyzer.util.LogMarkers.PLANT_SIMULATOR;
 
+@ApiStatus.Internal
 public class PlantSimulator {
 
     private static final GroundResult NO_GROUND = new GroundResult(Blocks.AIR, Direction.DOWN);
@@ -272,7 +274,7 @@ public class PlantSimulator {
         return drops;
     }
 
-    public SimulationResult simulate(Block plantBlock, ServerLevel level) {
+    private SimulationResult simulate(Block plantBlock, ServerLevel level) {
         var cached = cache.get(plantBlock);
         if (cached != null) return cached == EMPTY_SIMULATION ? null : cached;
         var result = runSimulation(plantBlock, level);

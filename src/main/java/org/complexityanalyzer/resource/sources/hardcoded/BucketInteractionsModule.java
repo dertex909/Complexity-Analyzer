@@ -34,7 +34,9 @@ import org.complexityanalyzer.core.AnalysisEngine;
 import org.complexityanalyzer.graph.RecipeNode;
 import org.complexityanalyzer.mixin.Accessors.MobBucketItemAccessor;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 
+@ApiStatus.Internal
 public final class BucketInteractionsModule {
 
     private BucketInteractionsModule() {

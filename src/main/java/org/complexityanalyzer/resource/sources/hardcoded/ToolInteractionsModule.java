@@ -27,12 +27,14 @@ import net.minecraft.world.phys.Vec3;
 import org.complexityanalyzer.api.IHardcodedSourceRegistry;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 
 import static net.minecraft.core.BlockPos.ZERO;
 import static net.minecraft.core.Direction.UP;
 import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.neoforged.neoforge.common.ItemAbilities.HOE_TILL;
 
+@ApiStatus.Internal
 public final class ToolInteractionsModule {
 
     private ToolInteractionsModule() {

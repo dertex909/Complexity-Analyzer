@@ -23,10 +23,12 @@ import net.minecraft.world.level.block.AnvilBlock;
 import org.complexityanalyzer.api.IHardcodedSourceRegistry;
 import org.complexityanalyzer.core.GameRegistryManager;
 import org.complexityanalyzer.resource.data.BaseResourceData;
+import org.jetbrains.annotations.ApiStatus;
 
 import static net.minecraft.tags.BlockTags.ANVIL;
 import static net.minecraft.world.item.Items.AIR;
 
+@ApiStatus.Internal
 public final class AnvilDegradationModule {
 
     private AnvilDegradationModule() {

@@ -62,7 +62,7 @@ public final class GrassBonemealModule {
             var flowerFeatures = biome.getGenerationSettings().getFlowerFeatures();
             if (flowerFeatures.isEmpty()) continue;
 
-            String biomeName = biomeKey.location().toString();
+            var biomeName = biomeKey.location().toString();
 
             for (var configured : flowerFeatures) {
                 if (!(configured.config() instanceof RandomPatchConfiguration patchConfig)) continue;
@@ -109,7 +109,7 @@ public final class GrassBonemealModule {
             var item = entry.getKey();
             var data = entry.getValue();
             double roundedBonemeal = Math.round(data.bonemealCost * 100.0) / 100.0;
-            String details = "Sprouted by Bone Meal on Grass Block in %s (~%.1f%% flower share)".formatted(data.biomeName, data.probability * 100.0);
+            var details = "Sprouted by Bone Meal on Grass Block in %s (~%.1f%% flower share)".formatted(data.biomeName, data.probability * 100.0);
 
             registry.register(item, new BaseResourceData.Builder(item)
                     .sourceType(BaseResourceData.ResourceSourceType.BLOCK_TRANSFORMATION)

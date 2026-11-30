@@ -20,7 +20,6 @@ package org.complexityanalyzer.resource.data;
 
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMaps;
-import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -73,14 +72,8 @@ public enum VanillaPassiveDrops {
         this.drop = drop;
         this.avgTicks = avgTicks;
         this.description = description;
-
-        if (requiredTool != null && toolCost > 0.0) {
-            var map = new Reference2DoubleOpenHashMap<Item>(1);
-            map.put(requiredTool, toolCost);
-            this.requiredItems = Reference2DoubleMaps.unmodifiable(map);
-        } else {
-            this.requiredItems = Reference2DoubleMaps.emptyMap();
-        }
+        this.requiredItems = (requiredTool != null && toolCost > 0.0)
+                ? Reference2DoubleMaps.singleton(requiredTool, toolCost) : Reference2DoubleMaps.emptyMap();
     }
 
     public EntityType<?> getEntity() {

@@ -38,7 +38,6 @@ import java.nio.file.Path;
 
 import static java.util.Locale.ROOT;
 import static net.minecraft.ChatFormatting.*;
-import static org.complexityanalyzer.command.util.Com.*;
 import static org.complexityanalyzer.command.util.SharedSuggestions.*;
 import static org.complexityanalyzer.util.LogMarkers.EXPORT_COMMAND;
 
@@ -47,7 +46,7 @@ public final class ExportCommand {
     }
 
     public static Com register() {
-        return op("export")
+        return Com.op("export")
                 .then(buildBranch("items", EXPORT_CATEGORY, ITEM.named("item_id"),
                         ExportCommand::executeAllItems,
                         ExportCommand::executeItemsByCategory,
@@ -60,14 +59,13 @@ public final class ExportCommand {
                         ExportCommand::executeSingleMob));
     }
 
-    private static Com buildBranch(String name, Param<String> categoryParam, Param<ResourceLocation> idParam,
-                                   Fn1<String> onAll, Fn2<String, String> onCategory,
-                                   Fn2<String, Integer> onTop, Fn2<String, ResourceLocation> onSingle) {
-        return com(name).then(arg(EXPORT_FORMAT)
-                .then(com("all").exec(EXPORT_FORMAT, onAll))
-                .then(com("category").then(arg(categoryParam).exec(EXPORT_FORMAT, categoryParam, onCategory)))
-                .then(com("top").then(arg(COUNT).exec(EXPORT_FORMAT, COUNT, onTop)))
-                .then(com("single").then(arg(idParam).exec(EXPORT_FORMAT, idParam, onSingle))));
+    private static Com buildBranch(String name, Com.Param<String> categoryParam, Com.Param<ResourceLocation> idParam, Com.Fn1<String> onAll,
+                                   Com.Fn2<String, String> onCategory, Com.Fn2<String, Integer> onTop, Com.Fn2<String, ResourceLocation> onSingle) {
+        return Com.com(name).then(Com.arg(EXPORT_FORMAT)
+                .then(Com.com("all").exec(EXPORT_FORMAT, onAll))
+                .then(Com.com("category").then(Com.arg(categoryParam).exec(EXPORT_FORMAT, categoryParam, onCategory)))
+                .then(Com.com("top").then(Com.arg(COUNT).exec(EXPORT_FORMAT, COUNT, onTop)))
+                .then(Com.com("single").then(Com.arg(idParam).exec(EXPORT_FORMAT, idParam, onSingle))));
     }
 
     public static int executeAllItems(CommandContext<CommandSourceStack> context, String formatId) {

@@ -47,7 +47,7 @@ public final class AnalyzeCommand {
     }
 
     public static Com register() {
-        return Com.com("item", ITEM, AnalyzeCommand::execute);
+        return Com.lit("item", ITEM, AnalyzeCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation itemId) {

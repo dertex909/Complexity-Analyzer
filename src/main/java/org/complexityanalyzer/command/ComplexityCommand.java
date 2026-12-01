@@ -28,9 +28,9 @@ public final class ComplexityCommand {
     }
 
     public static Com register() {
-        return Com.com(BASE)
+        return Com.lit(BASE)
                 .then(SystemCommand.register())
-                .then(Com.com("analyze")
+                .then(Com.lit("analyze")
                         .then(AnalyzeCommand.register())
                         .then(EntityAnalyzeCommand.register())
                         .then(LootAnalyzeCommand.register()))

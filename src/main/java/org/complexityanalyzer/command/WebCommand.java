@@ -41,8 +41,8 @@ public final class WebCommand {
     }
 
     public static Com register() {
-        return Com.com("web")
-                .then(Com.com("url", ctx -> executeUrl(ctx.getSource(), false))
+        return Com.lit("web")
+                .then(Com.lit("url", ctx -> executeUrl(ctx.getSource(), false))
                         .then("link", ctx -> executeUrl(ctx.getSource(), true)))
                 .then("status", WebCommand::executeStatus)
                 .thenOp("reload", WebCommand::executeReload);

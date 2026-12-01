@@ -45,13 +45,13 @@ public final class SystemCommand {
     }
 
     public static Com register() {
-        return Com.com("system")
+        return Com.lit("system")
                 .then("status", SystemCommand::executeStatus)
                 .then("tps", SystemCommand::executeTps)
                 .then("stats", SystemCommand::executeStats)
                 .thenOp("threads", SystemCommand::executeThreads)
                 .thenOp("reload", SystemCommand::executeReload)
-                .then(Com.com("cache")
+                .then(Com.lit("cache")
                         .then("info", SystemCommand::executeCacheInfo)
                         .then(Com.op("clear", SystemCommand::executeCacheClearAll)
                                 .then(CACHE_ID, SystemCommand::executeCacheClearOne)));

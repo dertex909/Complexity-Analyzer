@@ -46,7 +46,7 @@ public final class EntityAnalyzeCommand {
     }
 
     public static Com register() {
-        return Com.com("entity", ENTITY, EntityAnalyzeCommand::execute);
+        return Com.lit("entity", ENTITY, EntityAnalyzeCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation entityId) {

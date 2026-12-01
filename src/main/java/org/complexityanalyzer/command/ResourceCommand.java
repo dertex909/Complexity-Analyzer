@@ -41,7 +41,7 @@ public final class ResourceCommand {
     }
 
     public static Com register() {
-        return Com.com("resource", ITEM, ResourceCommand::execute);
+        return Com.lit("resource", ITEM, ResourceCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation itemId) {

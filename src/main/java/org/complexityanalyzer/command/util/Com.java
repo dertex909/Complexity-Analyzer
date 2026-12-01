@@ -50,15 +50,15 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
         super(literal);
     }
 
-    public static Com com(String name) {
+    public static Com lit(String name) {
         return new Com(name);
     }
 
-    public static Com com(String name, Command<CommandSourceStack> exec) {
+    public static Com lit(String name, Command<CommandSourceStack> exec) {
         return new Com(name).executes(exec);
     }
 
-    public static <A> Com com(String name, Param<A> a, Fn1<A> fn) {
+    public static <A> Com lit(String name, Param<A> a, Fn1<A> fn) {
         return new Com(name).then(a, fn);
     }
 
@@ -107,11 +107,11 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
     }
 
     public Com then(String lit, Command<CommandSourceStack> exec) {
-        return then(com(lit, exec));
+        return then(lit(lit, exec));
     }
 
     public <A> Com then(String lit, Param<A> a, Fn1<A> fn) {
-        return then(com(lit, a, fn));
+        return then(lit(lit, a, fn));
     }
 
     public <A> Com then(Param<A> a, Fn1<A> fn) {
@@ -240,11 +240,11 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
         }
 
         public Arg<T> then(String lit, Command<CommandSourceStack> exec) {
-            return then(com(lit, exec));
+            return then(lit(lit, exec));
         }
 
         public <A> Arg<T> then(String lit, Param<A> a, Fn1<A> fn) {
-            return then(com(lit, a, fn));
+            return then(lit(lit, a, fn));
         }
 
         public <A> Arg<T> then(Param<A> a, Fn1<A> fn) {

@@ -61,11 +61,11 @@ public final class ExportCommand {
 
     private static Com buildBranch(String name, Com.Param<String> categoryParam, Com.Param<ResourceLocation> idParam, Com.Fn1<String> onAll,
                                    Com.Fn2<String, String> onCategory, Com.Fn2<String, Integer> onTop, Com.Fn2<String, ResourceLocation> onSingle) {
-        return Com.com(name).then(Com.arg(EXPORT_FORMAT)
-                .then(Com.com("all").exec(EXPORT_FORMAT, onAll))
-                .then(Com.com("category").then(Com.arg(categoryParam).exec(EXPORT_FORMAT, categoryParam, onCategory)))
-                .then(Com.com("top").then(Com.arg(COUNT).exec(EXPORT_FORMAT, COUNT, onTop)))
-                .then(Com.com("single").then(Com.arg(idParam).exec(EXPORT_FORMAT, idParam, onSingle))));
+        return Com.lit(name).then(Com.arg(EXPORT_FORMAT)
+                .then(Com.lit("all").exec(EXPORT_FORMAT, onAll))
+                .then(Com.lit("category").then(Com.arg(categoryParam).exec(EXPORT_FORMAT, categoryParam, onCategory)))
+                .then(Com.lit("top").then(Com.arg(COUNT).exec(EXPORT_FORMAT, COUNT, onTop)))
+                .then(Com.lit("single").then(Com.arg(idParam).exec(EXPORT_FORMAT, idParam, onSingle))));
     }
 
     public static int executeAllItems(CommandContext<CommandSourceStack> context, String formatId) {

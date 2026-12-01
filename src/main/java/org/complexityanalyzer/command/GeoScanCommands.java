@@ -47,7 +47,7 @@ public final class GeoScanCommands {
     }
 
     public static Com register() {
-        return Com.com("geoscan")
+        return Com.lit("geoscan")
                 .then(buildStartCommand())
                 .thenOp("stop", ctx -> withManager(ctx, GeoScanCommands::executeStop))
                 .then("status", ctx -> withManager(ctx, GeoScanCommands::executeStatus))

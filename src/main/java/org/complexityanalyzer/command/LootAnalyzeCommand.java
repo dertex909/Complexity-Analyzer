@@ -40,7 +40,7 @@ public class LootAnalyzeCommand {
     }
 
     public static Com register() {
-        return Com.com("loot", LOOT_TABLE, LootAnalyzeCommand::execute);
+        return Com.lit("loot", LOOT_TABLE, LootAnalyzeCommand::execute);
     }
 
     public static int execute(CommandContext<CommandSourceStack> context, ResourceLocation lootTableId) {

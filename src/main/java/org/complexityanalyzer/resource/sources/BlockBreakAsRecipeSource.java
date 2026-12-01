@@ -361,7 +361,6 @@ public class BlockBreakAsRecipeSource implements IResourceSource, IMultiSourcePr
                 .withParameter(LootContextParams.ORIGIN, originVec)
                 .create(LootContextParamSets.BLOCK);
 
-
         for (int i = 0; i < SAMPLE_COUNT; i++) {
             var deterministicRandom = RandomSource.create(baseSeed + i);
             var currentSample = new Reference2LongOpenHashMap<Item>();

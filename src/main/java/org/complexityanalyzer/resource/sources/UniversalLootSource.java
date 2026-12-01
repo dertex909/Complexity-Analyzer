@@ -62,6 +62,10 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
     private static final int SIMULATION_COUNT = 500;
     private volatile Reference2ObjectMap<BaseResourceData.ResourceSourceType, Reference2ObjectMap<Item, BaseResourceData>> allLootData = Reference2ObjectMaps.emptyMap();
 
+    private static boolean hasSegment(String path, String segment) {
+        return ("/" + path + "/").contains("/" + segment + "/");
+    }
+
     @Override
     public void initialize(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -332,53 +336,52 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
     private LootContextDefinition inferContextFromId(ResourceLocation id) {
         var path = id.getPath().toLowerCase(ROOT);
 
-        if (path.startsWith("blocks/") || path.contains("/blocks/") ||
-                path.startsWith("entities/") || path.contains("/entities/") ||
-                path.startsWith("equipment/") || path.contains("/equipment/")) {
+        if (hasSegment(path, "blocks") || hasSegment(path, "entities") ||
+                hasSegment(path, "equipment") || hasSegment(path, "dispensers")) {
             return null;
         }
 
-        if (path.startsWith("shearing/") || path.contains("/shearing/")) {
+        if (hasSegment(path, "shearing")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.SHEARING, 5.0);
         }
 
-        if (path.startsWith("fishing/") || path.startsWith("gameplay/fishing") || path.contains("/fishing")) {
+        if (hasSegment(path, "fishing")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.FISHING, 25.0);
         }
 
-        if (path.startsWith("piglin_bartering/") || path.startsWith("gameplay/piglin_bartering") || path.contains("/piglin_bartering")) {
+        if (hasSegment(path, "piglin_bartering")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.PIGLIN_BARTERING, 0.1);
         }
 
-        if (path.contains("sniffer_digging")) {
+        if (hasSegment(path, "sniffer_digging")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.SNIFFER_DIGGING, 40.0);
         }
 
-        if (path.contains("cat_morning_gift")) {
+        if (hasSegment(path, "cat_morning_gift")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.CAT_MORNING_GIFT, 30.0);
         }
 
-        if (path.contains("panda_sneeze")) {
+        if (hasSegment(path, "panda_sneeze")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.PANDA_SNEEZE, 80.0);
         }
 
-        if (path.contains("hero_of_the_village")) {
+        if (hasSegment(path, "hero_of_the_village")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.HERO_OF_THE_VILLAGE, 150.0);
         }
 
-        if (path.startsWith("chests/") || path.contains("/chests/")) {
+        if (hasSegment(path, "chests")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.CHEST_LOOT, 100.0);
         }
 
-        if (path.startsWith("archaeology/") || path.contains("/archaeology/")) {
+        if (hasSegment(path, "archaeology")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.ARCHAEOLOGY, 15.0);
         }
 
-        if (path.startsWith("spawners/") || path.contains("trial_chamber")) {
+        if (hasSegment(path, "spawners")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.TRIAL_SPAWNER, 60.0);
         }
 
-        if (path.startsWith("pots/") || path.contains("/pots/")) {
+        if (hasSegment(path, "pots")) {
             return new LootContextDefinition(BaseResourceData.ResourceSourceType.TRIAL_POT, 20.0);
         }
 

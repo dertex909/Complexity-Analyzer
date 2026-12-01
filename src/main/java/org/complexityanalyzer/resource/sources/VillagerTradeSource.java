@@ -200,7 +200,7 @@ public class VillagerTradeSource implements IResourceSource, IMultiSourceProvide
     public ObjectList<BaseResourceData> findAllSources(Item item) {
         var trades = tradesByResult.get(item);
         if (trades == null || trades.isEmpty()) return ObjectLists.emptyList();
-
+        if (trades.size() == 1) return ObjectLists.singleton(toResourceData(item, trades.getFirst()));
         var sources = new ObjectArrayList<BaseResourceData>(trades.size());
         for (var trade : trades) sources.add(toResourceData(item, trade));
         return sources;

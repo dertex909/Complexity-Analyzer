@@ -58,6 +58,7 @@ public class PassiveProductionSource implements IResourceSource, IMultiSourcePro
     public ObjectList<BaseResourceData> findAllSources(Item item) {
         var list = dropMap.get(item);
         if (list == null || list.isEmpty()) return ObjectLists.emptyList();
+        if (list.size() == 1) return ObjectLists.singleton(buildResourceData(list.getFirst()));
         var result = new ObjectArrayList<BaseResourceData>(list.size());
         for (var entry : list) result.add(buildResourceData(entry));
         return result;

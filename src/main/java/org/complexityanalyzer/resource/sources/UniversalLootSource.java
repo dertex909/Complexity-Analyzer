@@ -271,9 +271,9 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
                 var context = new LootContext.Builder(lootParams)
                         .withOptionalRandomSource(RandomSource.create(baseSeed + i)).create(Optional.empty());
 
-                var items = new ObjectArrayList<ItemStack>();
-                lootTable.getRandomItems(context, items::add);
-                for (var stack : items) if (!stack.isEmpty()) counts.addTo(stack.getItem(), stack.getCount());
+                lootTable.getRandomItems(context, stack -> {
+                    if (!stack.isEmpty()) counts.addTo(stack.getItem(), stack.getCount());
+                });
             } catch (Exception e) {
                 if (!hasLoggedError) {
                     ComplexityAnalyzer.LOGGER.debug(UNIVERSAL_LOOT_SOURCE, "Error processing '{}': {} (suppressing further errors)", task.id(), e.getMessage());
@@ -308,10 +308,7 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
     @Nullable
     public BaseResourceData analyze(Item item) {
         BaseResourceData best = null;
-        var currentMap = this.allLootData;
-        for (var sourceType : BaseResourceData.ResourceSourceType.values()) {
-            var map = currentMap.get(sourceType);
-            if (map == null) continue;
+        for (var map : this.allLootData.values()) {
             var data = map.get(item);
             if (data != null && (best == null || data.getBaseFactor() < best.getBaseFactor())) best = data;
         }
@@ -320,14 +317,13 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
 
     @Override
     public ObjectList<BaseResourceData> findAllSources(Item item) {
-        var results = new ObjectArrayList<BaseResourceData>();
-        var currentMap = this.allLootData;
-        for (var sourceType : BaseResourceData.ResourceSourceType.values()) {
-            var map = currentMap.get(sourceType);
-            if (map == null) continue;
+        var results = new ObjectArrayList<BaseResourceData>(2);
+        for (var map : this.allLootData.values()) {
             var data = map.get(item);
             if (data != null) results.add(data);
         }
+        if (results.isEmpty()) return ObjectLists.emptyList();
+        if (results.size() == 1) return ObjectLists.singleton(results.getFirst());
         results.sort(ComplexityComparators.SOURCE_DATA_BY_BASE_FACTOR_THEN_TYPE);
         return results;
     }

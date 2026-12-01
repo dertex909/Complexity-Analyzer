@@ -330,11 +330,13 @@ public class MobDropSource implements IResourceSource {
     @Nullable
     public BaseResourceData analyze(Item item) {
         var list = dropMap.get(item);
-        if (list == null) return null;
-        var best = (BaseResourceData) null;
+        if (list == null || list.isEmpty()) return null;
+        if (list.size() == 1) return calculateComplexityForDrop(item, list.getFirst());
+        BaseResourceData best = null;
         for (var data : list) {
             var current = calculateComplexityForDrop(item, data);
-            if (current != null) if (best == null || current.getBaseFactor() < best.getBaseFactor()) best = current;
+            if (current == null) continue;
+            if (best == null || current.getBaseFactor() < best.getBaseFactor()) best = current;
         }
         return best;
     }

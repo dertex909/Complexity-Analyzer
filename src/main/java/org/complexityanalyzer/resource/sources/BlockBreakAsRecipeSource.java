@@ -349,10 +349,11 @@ public class BlockBreakAsRecipeSource implements IResourceSource, IMultiSourcePr
     private Reference2DoubleMap<Item> getStableDrop(LootTable lootTable, ServerLevel level,
                                                     BlockState blockState, ItemStack tool, long baseSeed) {
         var totalCounts = new Reference2LongOpenHashMap<Item>();
-        Reference2LongMap<Item> firstSample = null;
-
+        var drops = new ObjectArrayList<ItemStack>();
         var spawnPos = level.getSharedSpawnPos();
         var originVec = new Vec3(spawnPos.getX() + 0.5, spawnPos.getY() + 0.5, spawnPos.getZ() + 0.5);
+        Reference2LongMap<Item> firstSample = null;
+        boolean consistent = true;
 
         var params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.BLOCK_STATE, blockState)
@@ -360,17 +361,15 @@ public class BlockBreakAsRecipeSource implements IResourceSource, IMultiSourcePr
                 .withParameter(LootContextParams.ORIGIN, originVec)
                 .create(LootContextParamSets.BLOCK);
 
-        var drops = new ObjectArrayList<ItemStack>();
 
         for (int i = 0; i < SAMPLE_COUNT; i++) {
             var deterministicRandom = RandomSource.create(baseSeed + i);
-            drops.clear();
-
+            var currentSample = new Reference2LongOpenHashMap<Item>();
             var context = new LootContext.Builder(params).withOptionalRandomSource(deterministicRandom).create(Optional.empty());
 
+            drops.clear();
             lootTable.getRandomItems(context, drops::add);
 
-            var currentSample = new Reference2LongOpenHashMap<Item>();
             for (var stack : drops) {
                 if (!stack.isEmpty()) {
                     currentSample.put(stack.getItem(), currentSample.getLong(stack.getItem()) + stack.getCount());
@@ -379,8 +378,9 @@ public class BlockBreakAsRecipeSource implements IResourceSource, IMultiSourcePr
 
             if (i == 0) {
                 firstSample = currentSample;
-            } else if (i == 10) {
-                if (isSampleConsistent(firstSample, currentSample)) return scaleAverages(firstSample);
+            } else if (consistent) {
+                consistent = isSampleConsistent(firstSample, currentSample);
+                if (consistent && i == 10) return scaleAverages(firstSample);
             }
 
             for (var entry : Reference2LongMaps.fastIterable(currentSample)) {

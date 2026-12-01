@@ -46,6 +46,8 @@ public class FarmingSource implements IResourceSource, IMultiSourceProvider {
     private static final int LOGIC_VERSION = 3;
 
     private final Reference2ObjectMap<Item, ObjectList<FarmingData>> productionMap = new Reference2ObjectOpenHashMap<>();
+    private final Reference2ObjectMap<Item, BaseResourceData> bestDataMap = new Reference2ObjectOpenHashMap<>();
+    private final Reference2ObjectMap<Item, ObjectList<BaseResourceData>> allDataMap = new Reference2ObjectOpenHashMap<>();
     private final PlantSimulator simulator = new PlantSimulator();
 
     private static void writeData(FriendlyByteBuf buf, FarmingData data) {
@@ -147,6 +149,7 @@ public class FarmingSource implements IResourceSource, IMultiSourceProvider {
             int restored = FARMING.load(cacheFile, fingerprint, FarmingSource::readData, productionMap);
             if (restored >= 0) {
                 ComplexityAnalyzer.LOGGER.info(FARMING_SOURCE, "Loaded {} products from cache (plant simulation skipped).", restored);
+                precomputeResourceData();
                 return;
             }
         }
@@ -194,66 +197,59 @@ public class FarmingSource implements IResourceSource, IMultiSourceProvider {
 
         ComplexityAnalyzer.LOGGER.info(FARMING_SOURCE, "Initialized in {}ms. Found {} products.", System.currentTimeMillis() - startTime, found);
         if (cacheFile != null) FARMING.save(cacheFile, fingerprint, FarmingSource::writeData, productionMap);
+        precomputeResourceData();
+    }
+
+    private void precomputeResourceData() {
+        bestDataMap.clear();
+        allDataMap.clear();
+
+        for (var entry : productionMap.reference2ObjectEntrySet()) {
+            var dropItem = entry.getKey();
+            var dataList = entry.getValue();
+
+            var builtList = new ObjectArrayList<BaseResourceData>(dataList.size());
+            BaseResourceData best = null;
+
+            for (var data : dataList) {
+                if (data.plantItem() == dropItem) continue;
+                var sourceItems = new Reference2DoubleOpenHashMap<Item>(1);
+                sourceItems.put(data.plantItem(), 1.0 / data.outputAmount());
+
+                var resData = new BaseResourceData.Builder(dropItem, this)
+                        .sourceType(getSourceType())
+                        .baseFactor(calculateCost(data.avgGrowthTicks(), data.outputAmount()))
+                        .sourceItems(sourceItems)
+                        .sourceSpecifier(data.plantItem().getDescriptionId())
+                        .details(data.details())
+                        .build();
+
+                builtList.add(resData);
+                if (best == null || resData.getBaseFactor() < best.getBaseFactor()) best = resData;
+            }
+
+            if (!builtList.isEmpty()) {
+                builtList.trim();
+                allDataMap.put(dropItem, ObjectLists.unmodifiable(builtList));
+                bestDataMap.put(dropItem, best);
+            }
+        }
     }
 
     @Override
     public boolean canProvide(Item item) {
-        var list = productionMap.get(item);
-        if (list == null) return false;
-        for (var data : list) if (data.plantItem() != item) return true;
-        return false;
+        return bestDataMap.containsKey(item);
     }
 
     @Override
     @Nullable
     public BaseResourceData analyze(Item item) {
-        var lst = productionMap.get(item);
-        if (lst == null || lst.isEmpty()) return null;
-
-        FarmingData best = null;
-        double bestCost = Double.POSITIVE_INFINITY;
-        for (var current : lst) {
-            if (current.plantItem() == item) continue;
-            double currentCost = calculateCost(current.avgGrowthTicks(), current.outputAmount());
-            if (currentCost < bestCost) {
-                best = current;
-                bestCost = currentCost;
-            }
-        }
-        if (best == null) return null;
-
-        var sourceItems = new Reference2DoubleOpenHashMap<Item>();
-        sourceItems.put(best.plantItem(), 1.0 / best.outputAmount());
-
-        return new BaseResourceData.Builder(item, this)
-                .sourceType(getSourceType())
-                .baseFactor(bestCost)
-                .sourceItems(sourceItems)
-                .sourceSpecifier(best.plantItem().getDescriptionId())
-                .details(best.details())
-                .build();
+        return bestDataMap.get(item);
     }
 
     @Override
     public ObjectList<BaseResourceData> findAllSources(Item item) {
-        var list = productionMap.get(item);
-        if (list == null || list.isEmpty()) return ObjectLists.emptyList();
-
-        var results = new ObjectArrayList<BaseResourceData>();
-        for (var data : list) {
-            if (data.plantItem() == item) continue;
-            var sourceItems = new Reference2DoubleOpenHashMap<Item>();
-            sourceItems.put(data.plantItem(), 1.0 / data.outputAmount());
-
-            results.add(new BaseResourceData.Builder(item, this)
-                    .sourceType(getSourceType())
-                    .baseFactor(calculateCost(data.avgGrowthTicks(), data.outputAmount()))
-                    .sourceItems(sourceItems)
-                    .sourceSpecifier(data.plantItem().getDescriptionId())
-                    .details(data.details())
-                    .build());
-        }
-        return results;
+        return allDataMap.getOrDefault(item, ObjectLists.emptyList());
     }
 
     @Override

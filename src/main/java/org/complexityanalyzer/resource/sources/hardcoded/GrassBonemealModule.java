@@ -57,11 +57,10 @@ public final class GrassBonemealModule {
         var bestFlowerSources = new Reference2ObjectOpenHashMap<Item, BestFlowerData>();
 
         for (var biomeHolder : biomeRegistry.holders().toList()) {
-            var biome = biomeHolder.value();
             var biomeKey = biomeHolder.unwrapKey().orElse(null);
             if (biomeKey == null) continue;
 
-            var flowerFeatures = biome.getGenerationSettings().getFlowerFeatures();
+            var flowerFeatures = biomeHolder.value().getGenerationSettings().getFlowerFeatures();
             if (flowerFeatures.isEmpty()) continue;
 
             var biomeName = biomeKey.location().toString();

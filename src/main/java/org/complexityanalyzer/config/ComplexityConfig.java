@@ -149,7 +149,7 @@ public class ComplexityConfig {
                 " Secret access token for the web dashboard URL.",
                 " Automatically generated on first launch and saved to config.",
                 " You can change this to any custom secret string (e.g. 'my-secret-key') to keep a permanent URL."
-        ).define("token", "");
+        ).define("token", "", obj -> obj instanceof String s && !s.isBlank());
         builder.pop();
 
         SPEC = builder.build();

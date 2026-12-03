@@ -60,17 +60,14 @@ public final class WebCommand {
             return 0;
         }
 
-        var publicIp = WEB_SERVER_IP.get().trim();
-        var finalUrl = url.replace("127.0.0.1", publicIp).replace("localhost", publicIp).replace("0.0.0.0", publicIp);
-
         output.sendEmptyLine(source);
         output.sendHeader(source, "🌐", "complexityanalyzer.command.web.header", GOLD);
         output.sendEmptyLine(source);
 
-        var urlLabel = rawLink ? finalUrl : "complexityanalyzer.command.web.open_browser";
-        output.sendLink(source, "complexityanalyzer.command.web.url_label", urlLabel, finalUrl, AQUA, "complexityanalyzer.command.web.click_to_open", finalUrl);
+        var urlLabel = rawLink ? url : "complexityanalyzer.command.web.open_browser";
+        output.sendLink(source, "complexityanalyzer.command.web.url_label", urlLabel, url, AQUA, "complexityanalyzer.command.web.click_to_open", url);
 
-        if ("127.0.0.1".equals(publicIp)) {
+        if ("127.0.0.1".equals(WEB_SERVER_IP.get())) {
             output.sendEmptyLine(source);
             output.sendTip(source, "complexityanalyzer.command.web.ip_tip");
         }

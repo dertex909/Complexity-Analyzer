@@ -106,7 +106,7 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
         synchronized (CabinNettyHandler.class) {
             if (cachedToken != null) return cachedToken;
 
-            String configuredToken = ComplexityConfig.WEB_SERVER_TOKEN.get().trim();
+            String configuredToken = ComplexityConfig.WEB_SERVER_TOKEN.get();
             if (configuredToken.isEmpty()) {
                 configuredToken = getUrlEncoder().withoutPadding().encodeToString(getSeed(32));
                 ComplexityConfig.WEB_SERVER_TOKEN.set(configuredToken);
@@ -134,11 +134,19 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
         };
         if (port <= 0) return null;
 
+        var publicIp = ComplexityConfig.WEB_SERVER_IP.get();
+        if (server.isSingleplayer()) return createUrl(publicIp, port);
+
         String hostname = server.getLocalIp();
-        if (hostname == null || hostname.isEmpty() || "0.0.0.0".equals(hostname) || "0:0:0:0:0:0:0:0".equals(hostname)) {
-            hostname = "127.0.0.1";
+        if (hostname == null || hostname.isEmpty() || "0.0.0.0".equals(hostname) || "0:0:0:0:0:0:0:0".equals(hostname)
+                || "127.0.0.1".equals(hostname) || "localhost".equals(hostname)) {
+            return createUrl(publicIp, port);
         }
 
+        return createUrl(hostname, port);
+    }
+
+    private static String createUrl(String hostname, int port) {
         return SCHEME_HTTP + hostname + ":" + port + ROOT_PATH + getToken() + ROOT_PATH;
     }
 

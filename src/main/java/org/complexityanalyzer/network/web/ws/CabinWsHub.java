@@ -37,7 +37,7 @@ public final class CabinWsHub {
     }
 
     public static void broadcast(String message) {
-        if (CHANNELS.isEmpty()) return;
+        if (message == null || message.isEmpty() || CHANNELS.isEmpty()) return;
         CHANNELS.writeAndFlush(new TextWebSocketFrame(message));
     }
 

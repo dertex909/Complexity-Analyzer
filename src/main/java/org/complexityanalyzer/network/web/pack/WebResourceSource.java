@@ -26,7 +26,6 @@ import org.complexityanalyzer.util.FileManager;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.ZipInputStream;
 
@@ -51,7 +50,7 @@ public sealed interface WebResourceSource {
                 if (clean.isEmpty()) return null;
                 var target = this.root.resolve(clean).normalize();
                 if (!target.startsWith(this.root) || !FileManager.isRegularFile(target)) return null;
-                return Files.readAllBytes(target);
+                return FileManager.readAllBytes(target);
             } catch (Exception ignored) {
                 return null;
             }

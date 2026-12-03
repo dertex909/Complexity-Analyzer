@@ -25,7 +25,6 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.complexityanalyzer.network.web.CabinNettyHandler;
 import org.complexityanalyzer.util.FileManager;
 
-import java.nio.file.Files;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -65,7 +64,7 @@ public final class CabinResourceResolver {
             var clean = WebPackPaths.cleanPath(path);
             var diskPath = devDir.resolve(clean).normalize();
             if (FileManager.isRegularFile(diskPath)) try {
-                return Files.readAllBytes(diskPath);
+                return FileManager.readAllBytes(diskPath);
             } catch (Exception ignored) {
             }
         }
@@ -144,10 +143,7 @@ public final class CabinResourceResolver {
         }
     }
 
-    record TabRegistry(
-            ObjectArrayList<JsonObject> tabs,
-            ConcurrentHashMap<String, WebResourceSource> sources,
-            Object2ObjectOpenHashMap<String, Object2ObjectOpenHashMap<String, String>> mimeTypesByNamespace
-    ) {
+    record TabRegistry(ObjectArrayList<JsonObject> tabs, ConcurrentHashMap<String, WebResourceSource> sources,
+                       Object2ObjectOpenHashMap<String, Object2ObjectOpenHashMap<String, String>> mimeTypesByNamespace) {
     }
 }

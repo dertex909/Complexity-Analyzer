@@ -26,7 +26,6 @@ import org.complexityanalyzer.util.FileManager;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.ZipInputStream;
 
@@ -94,7 +93,7 @@ public final class WebPackScanner {
 
             for (var file : FileManager.list(packDir)) {
                 if (FileManager.isRegularFile(file) && file.getFileName().toString().endsWith(WebTabManifest.TAB_FILE_SUFFIX)) {
-                    try (var in = Files.newInputStream(file)) {
+                    try (var in = FileManager.openInputStream(file)) {
                         tryRegisterTab(in, defaultNs, source, ctx);
                     }
                 }
@@ -106,7 +105,7 @@ public final class WebPackScanner {
 
     private static void scanZipPack(Path zipPath, WebPackScanContext ctx) {
         try {
-            var archiveBytes = Files.readAllBytes(zipPath);
+            var archiveBytes = FileManager.readAllBytes(zipPath);
             var fileName = zipPath.getFileName().toString();
             var baseName = fileName.endsWith(ZIP_SUFFIX) ? fileName.substring(0, fileName.length() - ZIP_SUFFIX.length()) : fileName;
 

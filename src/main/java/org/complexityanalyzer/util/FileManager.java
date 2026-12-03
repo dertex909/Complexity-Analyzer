@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
@@ -134,6 +135,16 @@ public final class FileManager {
         return Files.readString(source, UTF_8);
     }
 
+    public static byte @NotNull [] readAllBytes(@NotNull Path source) throws IOException {
+        requireNonNull(source, "Source path cannot be null");
+        return Files.readAllBytes(source);
+    }
+
+    public static @NotNull InputStream openInputStream(@NotNull Path source) throws IOException {
+        requireNonNull(source, "Source path cannot be null");
+        return Files.newInputStream(source);
+    }
+
     public static @NotNull ObjectList<String> readLines(@Nullable Path source) throws IOException {
         if (!isRegularFile(source)) return ObjectLists.emptyList();
         var lines = new ObjectArrayList<String>();
@@ -196,6 +207,11 @@ public final class FileManager {
             for (var p : ds) paths.add(p);
         }
         return ObjectLists.unmodifiable(paths);
+    }
+
+    public static @NotNull Path createDirectories(@NotNull Path dir) throws IOException {
+        requireNonNull(dir, "Directory path cannot be null");
+        return Files.createDirectories(dir);
     }
 
     public static void walkDirectories(@NotNull Path root, @NotNull Consumer<Path> action) {

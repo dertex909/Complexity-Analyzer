@@ -21,7 +21,6 @@ package org.complexityanalyzer.network.web.pack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.complexityanalyzer.util.FileManager;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class WebPackPaths {
@@ -56,7 +55,7 @@ public final class WebPackPaths {
 
         var target = FileManager.isDirectory(Path.of(RUN)) ? runDir : rootDir;
         try {
-            return Files.createDirectories(target).toAbsolutePath().normalize();
+            return FileManager.createDirectories(target).toAbsolutePath().normalize();
         } catch (Exception ignored) {
             return target.toAbsolutePath().normalize();
         }
@@ -81,9 +80,8 @@ public final class WebPackPaths {
 
     public static String cleanPath(String path) {
         if (path == null || path.isEmpty()) return "";
-        var normalized = path.replace('\\', '/');
-        var i = 0;
-        while (i < normalized.length() && normalized.charAt(i) == '/') i++;
-        return normalized.substring(i);
+        int i = 0, len = path.length();
+        while (i < len && (path.charAt(i) == '/' || path.charAt(i) == '\\')) i++;
+        return path.substring(i).replace('\\', '/');
     }
 }

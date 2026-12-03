@@ -29,14 +29,14 @@ import org.complexityanalyzer.util.FileManager;
 import org.complexityanalyzer.util.Scope;
 
 import java.nio.file.*;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static java.nio.file.StandardWatchEventKinds.*;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.complexityanalyzer.util.LogMarkers.WEB_VIEWER_WATCHER;
 
 public final class ViewerWatcher {
-    private static final long RELOAD_QUIET_PERIOD_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
+    private static final long RELOAD_QUIET_PERIOD_NANOS = MILLISECONDS.toNanos(250);
     private static final long WATCH_POLL_INTERVAL_MILLIS = 50;
     private static final WatchEvent.Kind<?>[] WATCH_EVENT_KINDS = {ENTRY_CREATE, ENTRY_MODIFY, ENTRY_DELETE};
 
@@ -80,7 +80,7 @@ public final class ViewerWatcher {
 
             long reloadDeadline = 0L;
             while (!Thread.currentThread().isInterrupted()) {
-                var key = watchService.poll(WATCH_POLL_INTERVAL_MILLIS, TimeUnit.MILLISECONDS);
+                var key = watchService.poll(WATCH_POLL_INTERVAL_MILLIS, MILLISECONDS);
                 if (key != null) {
                     var result = processEvents(key, rootPaths, rootParentPaths, directoryKeys, watchService);
                     var watchedDirectory = normalize((Path) key.watchable());

@@ -135,7 +135,8 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
         if (port <= 0) return null;
 
         var publicIp = ComplexityConfig.WEB_SERVER_IP.get();
-        if (server.isSingleplayer()) return createUrl(publicIp, port);
+        if (server.isSingleplayer() || !publicIp.equals(ComplexityConfig.WEB_SERVER_IP.getDefault()))
+            return createUrl(publicIp, port);
 
         String hostname = server.getLocalIp();
         if (hostname == null || hostname.isEmpty() || "0.0.0.0".equals(hostname) || "0:0:0:0:0:0:0:0".equals(hostname)

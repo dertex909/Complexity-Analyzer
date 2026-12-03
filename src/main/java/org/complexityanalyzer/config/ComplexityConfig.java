@@ -130,7 +130,7 @@ public class ComplexityConfig {
         WEB_SERVER_IP = builder.comment(
                 " IP address or domain of the server for the web dashboard.",
                 " If set to 127.0.0.1, players will see a tip suggesting to change it to a public IP for remote connections."
-        ).define("ip", "127.0.0.1", obj -> obj instanceof String s && !s.isBlank());
+        ).define("ip", "127.0.0.1", obj -> obj instanceof String s && !s.isEmpty() && !s.contains(" "));
 
         WEB_SERVER_PORT = builder.comment(
                 " Dedicated port for the web dashboard server.",
@@ -149,7 +149,7 @@ public class ComplexityConfig {
                 " Secret access token for the web dashboard URL.",
                 " Automatically generated on first launch and saved to config.",
                 " You can change this to any custom secret string (e.g. 'my-secret-key') to keep a permanent URL."
-        ).define("token", "", obj -> obj instanceof String s && !s.isBlank());
+        ).define("token", "", obj -> obj instanceof String s && !s.contains(" "));
         builder.pop();
 
         SPEC = builder.build();

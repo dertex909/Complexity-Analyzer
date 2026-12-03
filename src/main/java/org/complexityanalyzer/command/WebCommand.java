@@ -67,7 +67,7 @@ public final class WebCommand {
         var urlLabel = rawLink ? url : "complexityanalyzer.command.web.open_browser";
         output.sendLink(source, "complexityanalyzer.command.web.url_label", urlLabel, url, AQUA, "complexityanalyzer.command.web.click_to_open", url);
 
-        if ("127.0.0.1".equals(WEB_SERVER_IP.get())) {
+        if (WEB_SERVER_IP.getDefault().equals(WEB_SERVER_IP.get())) {
             output.sendEmptyLine(source);
             output.sendTip(source, "complexityanalyzer.command.web.ip_tip");
         }

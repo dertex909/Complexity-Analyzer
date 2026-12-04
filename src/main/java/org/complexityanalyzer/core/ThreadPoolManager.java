@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.complexityanalyzer.util.LogMarkers.THREAD_POOL_MANAGER;
 
 @ApiStatus.Internal
-public final class ThreadPoolManager implements AutoCloseable {
+public final class ThreadPoolManager {
 
     private static final int QUEUE_CAPACITY = 10_000;
     private static final long KEEP_ALIVE_SECONDS = 60L;
@@ -172,15 +172,7 @@ public final class ThreadPoolManager implements AutoCloseable {
     }
 
     private boolean isWorkerOfThisManager() {
-        var current = Thread.currentThread();
-        if (current instanceof ComplexityComputeThread cct) return cct.owner == this;
-        if (current instanceof ComplexityForkJoinThread cfjt) return cfjt.owner == this;
-        return false;
-    }
-
-    @Override
-    public void close() {
-        shutdown();
+        return Thread.currentThread() instanceof ComplexityThread ct && ct.owner() == this;
     }
 
     public void shutdown() {
@@ -284,6 +276,7 @@ public final class ThreadPoolManager implements AutoCloseable {
     }
 
     private interface ComplexityThread {
+        ThreadPoolManager owner();
     }
 
     public record PoolStats(
@@ -341,6 +334,11 @@ public final class ThreadPoolManager implements AutoCloseable {
         }
 
         @Override
+        public ThreadPoolManager owner() {
+            return owner;
+        }
+
+        @Override
         public void run() {
             try (var ignored = Scope.of(() -> setContextClassLoader(null))) {
                 super.run();
@@ -355,6 +353,11 @@ public final class ThreadPoolManager implements AutoCloseable {
             super(pool);
             this.owner = owner;
             if (classLoader != null) setContextClassLoader(classLoader);
+        }
+
+        @Override
+        public ThreadPoolManager owner() {
+            return owner;
         }
 
         @Override

@@ -30,18 +30,15 @@ import org.complexityanalyzer.util.Scope;
 
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 
 import static org.complexityanalyzer.util.LogMarkers.GEO_DATA_REFINER;
 
 public class DataRefiner {
+    private final ConcurrentHashMap.KeySetView<Thread, Boolean> activeThreads = ConcurrentHashMap.newKeySet();
 
     private final GeoDatabase database;
     private final OutputManager output;
-
-    private final ConcurrentHashMap<Thread, Boolean> activeThreads = new ConcurrentHashMap<>();
-    private final ExecutorService refinementExecutor = ThreadPoolManager.getInstance().getComputePool();
 
     public DataRefiner(GeoDatabase database, OutputManager output) {
         this.database = database;
@@ -54,10 +51,10 @@ public class DataRefiner {
 
         try {
             ComplexityAnalyzer.LOGGER.info(GEO_DATA_REFINER, "Submitting refinement task...");
-            refinementExecutor.execute(() -> {
+            ThreadPoolManager.getInstance().getComputePool().execute(() -> {
                 ComplexityAnalyzer.LOGGER.info(GEO_DATA_REFINER, "Task STARTED on thread: {}", Thread.currentThread().getName());
                 var currentThread = Thread.currentThread();
-                activeThreads.put(currentThread, Boolean.TRUE);
+                activeThreads.add(currentThread);
 
                 try (var ignored = Scope.of(() -> {
                     activeThreads.remove(currentThread);
@@ -174,7 +171,7 @@ public class DataRefiner {
 
     public void shutdown() {
         ComplexityAnalyzer.LOGGER.debug(GEO_DATA_REFINER, "Shutting down, interrupting {} threads", activeThreads.size());
-        for (var thread : activeThreads.keySet()) thread.interrupt();
+        for (var thread : activeThreads) thread.interrupt();
         activeThreads.clear();
     }
 }

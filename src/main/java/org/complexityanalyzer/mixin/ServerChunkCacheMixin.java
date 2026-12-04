@@ -42,7 +42,7 @@ public abstract class ServerChunkCacheMixin {
     public ServerLevel level;
 
     @Inject(method = "getChunk", at = @At("HEAD"), cancellable = true)
-    private void onGetChunk(int x, int z, ChunkStatus status, boolean requireChunk, CallbackInfoReturnable<ChunkAccess> cir) {
+    private void onGetChunk(int x, int z, ChunkStatus i, boolean requireChunk, CallbackInfoReturnable<ChunkAccess> cir) {
         if (ThreadPoolManager.isComplexityThread()) {
             if (!requireChunk) {
                 cir.setReturnValue(null);

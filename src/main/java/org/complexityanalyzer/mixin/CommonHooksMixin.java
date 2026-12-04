@@ -39,7 +39,7 @@ public abstract class CommonHooksMixin {
             cancellable = true
     )
     private static void onModifyLootHead(ResourceLocation lootTableId, ObjectArrayList<ItemStack> generatedLoot,
-                                         LootContext context, CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
+                                         LootContext i, CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
         if (!ProbeScope.isProbing()) return;
         if (!LootOptimizer.hasModifiers(lootTableId)) cir.setReturnValue(generatedLoot);
     }

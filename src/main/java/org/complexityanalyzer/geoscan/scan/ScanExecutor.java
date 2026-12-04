@@ -37,6 +37,7 @@ import org.complexityanalyzer.geoscan.data.ChunkSnapshot;
 import org.complexityanalyzer.geoscan.task.ChunkBatchProcessor;
 import org.complexityanalyzer.geoscan.task.SpiralChunkSearcher;
 import org.complexityanalyzer.geoscan.task.WorldScanner;
+import org.complexityanalyzer.util.ProbeScope;
 import org.complexityanalyzer.util.Scope;
 
 import java.util.concurrent.*;
@@ -65,11 +66,8 @@ public class ScanExecutor {
 
     private final AtomicReference<SessionContext> sessionRef = new AtomicReference<>(null);
 
-    private final ConcurrentHashMap<Thread, Boolean> workerThreads = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap.KeySetView<Thread, Boolean> workerThreads = ConcurrentHashMap.newKeySet();
     private final ConcurrentHashMap<ScanSession.BiomeKey, BufferedSnapshots> resultBuffers = new ConcurrentHashMap<>();
-
-    private final ExecutorService analysisExecutor = ThreadPoolManager.getInstance().getForkJoinPool();
-    private final ExecutorService workerExecutor = ThreadPoolManager.getInstance().getComputePool();
 
     public ScanExecutor(
             MinecraftServer server,
@@ -92,7 +90,7 @@ public class ScanExecutor {
         var oldCtx = sessionRef.get();
         if (oldCtx != null) {
             oldCtx.session().invalidate();
-            for (var worker : workerThreads.keySet()) LockSupport.unpark(worker);
+            for (var worker : workerThreads) LockSupport.unpark(worker);
         }
 
         long waitStart = System.currentTimeMillis();
@@ -159,7 +157,7 @@ public class ScanExecutor {
         var workerCount = Scope.of(activeWorkerCount::decrementAndGet);
 
         try {
-            workerExecutor.execute(() -> workerLoop(ctx, workerCount));
+            ThreadPoolManager.getInstance().getComputePool().execute(() -> workerLoop(ctx, workerCount));
         } catch (RejectedExecutionException e) {
             workerCount.close();
         }
@@ -167,7 +165,7 @@ public class ScanExecutor {
 
     private void workerLoop(SessionContext myCtx, Scope workerCount) {
         var self = Thread.currentThread();
-        workerThreads.put(self, Boolean.TRUE);
+        workerThreads.add(self);
         ComplexityAnalyzer.LOGGER.info(GEO_SCAN_EXECUTOR, "Worker started");
 
         final var mySession = myCtx.session();
@@ -391,7 +389,7 @@ public class ScanExecutor {
                 if (!ctx.mySession.doesNotNeedBiome(ctx.dimId, biome)) claimed++;
             }
             return new ScanContext.AnalysisBatchResult(results, claimed);
-        }, analysisExecutor);
+        }, ThreadPoolManager.getInstance().getForkJoinPool());
 
         ctx.pendingAnalysis.add(future);
         while (ctx.pendingAnalysis.size() >= ctx.maxPendingAnalysisBatches) drainCompletedAnalysis(ctx, true);
@@ -477,7 +475,7 @@ public class ScanExecutor {
         var ctx = sessionRef.getAndSet(null);
         if (ctx != null) ctx.session().invalidate();
 
-        for (var worker : workerThreads.keySet()) {
+        for (var worker : workerThreads) {
             LockSupport.unpark(worker);
             worker.interrupt();
         }

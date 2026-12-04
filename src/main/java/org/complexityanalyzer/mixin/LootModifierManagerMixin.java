@@ -35,7 +35,7 @@ import java.util.Map;
 public abstract class LootModifierManagerMixin {
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"))
-    private void onApplyTail(Map<ResourceLocation, JsonElement> resourceList, ResourceManager resourceManagerIn, ProfilerFiller profilerIn, CallbackInfo ci) {
+    private void onApplyTail(Map<ResourceLocation, JsonElement> i, ResourceManager i1, ProfilerFiller i2, CallbackInfo i3) {
         var manager = (LootModifierManager) (Object) this;
         LootOptimizer.rebuildIndex(manager.getAllLootMods());
     }

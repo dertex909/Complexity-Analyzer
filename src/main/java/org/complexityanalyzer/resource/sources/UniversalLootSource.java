@@ -146,11 +146,8 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
 
             ComplexityAnalyzer.LOGGER.debug(UNIVERSAL_LOOT_SOURCE, "Auto-scanning ALL loot tables (including mods)...");
             long startTime = System.currentTimeMillis();
-            int tablesProcessed = 0;
-            int tablesSkipped = 0;
+            int tablesProcessed = 0, tablesSkipped = 0;
             long sampleWallMs = 0L;
-            var pool = ThreadPoolManager.getInstance();
-            int threads = pool.getParallelism();
 
             try {
                 ComplexityAnalyzer.LOGGER.debug(UNIVERSAL_LOOT_SOURCE, "Found {} total loot tables to analyze.", allLootTableKeys.size());
@@ -174,10 +171,9 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
 
                 long sampleStart = System.currentTimeMillis();
                 var results = new ObjectArrayList<TableResult>();
-                var computePool = pool.getComputePool();
                 var futures = new ObjectArrayList<Future<TableResult>>(parallelTasks.size());
                 for (var t : parallelTasks) {
-                    futures.add(computePool.submit(() -> {
+                    futures.add(ThreadPoolManager.getInstance().getComputePool().submit(() -> {
                         var counts = sampleTable(serverLevel, server, t);
                         return counts == null ? null : new TableResult(t.id(), t.def(), counts);
                     }));
@@ -248,7 +244,7 @@ public class UniversalLootSource implements IResourceSource, IMultiSourceProvide
             ComplexityAnalyzer.LOGGER.debug(UNIVERSAL_LOOT_SOURCE, "Auto-scan complete in {}ms. Processed {} loot tables ({} skipped), found {} unique items.",
                     duration, tablesProcessed, tablesSkipped, totalItemsFound);
             ComplexityAnalyzer.LOGGER.debug(UNIVERSAL_LOOT_SOURCE, "PROFILE: {} tables sampled on {} threads × {} sims = {} rolls; sampling wall {}ms (of {}ms total).",
-                    tablesProcessed, threads, SIMULATION_COUNT, (long) tablesProcessed * SIMULATION_COUNT, sampleWallMs, duration);
+                    tablesProcessed, ThreadPoolManager.getInstance().getParallelism(), SIMULATION_COUNT, (long) tablesProcessed * SIMULATION_COUNT, sampleWallMs, duration);
 
             targetMap.forEach((sourceType, map) -> ComplexityAnalyzer.LOGGER.debug(UNIVERSAL_LOOT_SOURCE, "{} -> {} items", sourceType.getDisplayName(), map.size()));
         }

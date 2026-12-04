@@ -37,7 +37,7 @@ public abstract class LevelMixin {
     public RandomSource random;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void onLevelInit(CallbackInfo ci) {
+    private void onLevelInit(CallbackInfo i) {
         this.random = new ThreadSafeDelegatingRandomSource(this.random);
     }
 }

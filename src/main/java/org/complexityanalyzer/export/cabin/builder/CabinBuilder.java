@@ -350,26 +350,20 @@ public final class CabinBuilder {
             var modStats = stats.computeIfAbsent(mod.getModId(), k -> new ModStats());
             modStats.version = mod.getVersion().toString();
         }
-        int n = orderedItems.size();
         for (var item : orderedItems) {
             var id = GameRegistryManager.getItemId(item);
             String modId = id != null ? id.getNamespace() : "unknown";
             var s = stats.computeIfAbsent(modId, k -> new ModStats());
             s.itemCount++;
             var ic = engine.getComplexityResult(item);
-            if (ic != null && ic.isValid() && !Double.isInfinite(ic.getComplexity())) {
+            if (ic != null && ic.isValid()) {
                 s.complexitySum += ic.getComplexity();
                 s.complexityItems++;
             }
-        }
-        if (graph != null) for (int i = 0; i < n; i++) {
-            var item = orderedItems.get(i);
-            var recipes = graph.getRecipes(item);
-            if (recipes.isEmpty()) continue;
-            var id = GameRegistryManager.getItemId(item);
-            String modId = id != null ? id.getNamespace() : "unknown";
-            var s = stats.get(modId);
-            if (s != null) s.recipeCount += recipes.size();
+            if (graph != null) {
+                var recipes = graph.getRecipes(item);
+                if (!recipes.isEmpty()) s.recipeCount += recipes.size();
+            }
         }
         var out = new LeBuf(4 + stats.size() * 24);
         out.i32(stats.size());
@@ -377,7 +371,7 @@ public final class CabinBuilder {
             var s = e.getValue();
             double avg = s.complexityItems > 0 ? s.complexitySum / s.complexityItems : 0.0;
             out.i32(strings.intern(e.getKey()));
-            out.i32(strings.intern(e.getValue().version));
+            out.i32(strings.intern(s.version));
             out.i32(s.itemCount);
             out.i32(s.recipeCount);
             out.f64(avg);

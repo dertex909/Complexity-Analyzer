@@ -79,26 +79,23 @@ public class ComplexityCalculator {
         }
 
         if (Double.isInfinite(complexity) || complexity < 0) complexity = -1.0;
-
         var optimalRecipe = solverResult.optimalRecipes().get(item);
-        boolean hasRecipe = graph.hasRecipe(item);
-        int depth = depthAnalyzer.getDepth(item);
 
         int ingredients = 0;
-        var baseData = sourceManager.analyze(item);
         if (optimalRecipe != null) {
             ingredients = optimalRecipe.getTotalIngredientCount();
-        } else if (baseData != null) {
-            for (var entry : baseData.getSourceItems().reference2DoubleEntrySet()) {
+        } else {
+            var baseData = sourceManager.analyze(item);
+            if (baseData != null) for (var entry : baseData.getSourceItems().reference2DoubleEntrySet()) {
                 if (entry.getKey() != item) ingredients += (int) entry.getDoubleValue();
             }
         }
 
         return new ItemComplexity.Builder(item)
                 .complexity(complexity)
-                .depth(depth)
+                .depth(depthAnalyzer.getDepth(item))
                 .totalIngredients(ingredients)
-                .hasRecipe(hasRecipe)
+                .hasRecipe(graph.hasRecipe(item))
                 .optimalRecipe(optimalRecipe)
                 .build();
     }

@@ -1,10 +1,23 @@
 {
   "mixins" : [
-    "Accessors$CompositeLootItemConditionAccessor", "Accessors$ConcretePowderBlockAccessor",
-    "Accessors$CoralBlockAccessor", "Accessors$CoralFanBlockAccessor", "Accessors$CoralPlantBlockAccessor",
-    "Accessors$CoralWallFanBlockAccessor", "Accessors$LootModifierAccessor", "Accessors$LootTableIdConditionAccessor",
-    "Accessors$MobBucketItemAccessor", "ChunkGeneratorMixin", "CommonHooksMixin", "ConnectionMixin", "LevelMixin",
-    "LootModifierManagerMixin", "RecipeManagerMixin", "ServerChunkCacheMixin", "ServerLevelMixin"
+    "Accessors$CompositeLootItemConditionAccessor",
+    "Accessors$ConcretePowderBlockAccessor",
+    "Accessors$CoralBlockAccessor",
+    "Accessors$CoralFanBlockAccessor",
+    "Accessors$CoralPlantBlockAccessor",
+    "Accessors$CoralWallFanBlockAccessor",
+    "Accessors$LootModifierAccessor",
+    "Accessors$LootTableIdConditionAccessor",
+    "Accessors$MobBucketItemAccessor",
+    "ChunkGeneratorMixin",
+    "CommonHooksMixin",
+    "ConnectionMixin",
+    "LevelMixin",
+    "LootModifierManagerMixin",
+    "RecipeManagerMixin",
+    "ServerChunkCacheMixin",
+    "ServerLevelMixin",
+    "StructureCheckMixin"
   ],
   "client" : [],
   "server" : [],

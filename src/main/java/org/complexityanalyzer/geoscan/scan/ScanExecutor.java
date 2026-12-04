@@ -170,7 +170,7 @@ public class ScanExecutor {
 
         final var mySession = myCtx.session();
 
-        try (workerCount; var ignored = Scope.of(() -> {
+        try (var ignoredProbe = ProbeScope.open(); workerCount; var ignored = Scope.of(() -> {
             workerThreads.remove(self);
             ComplexityAnalyzer.LOGGER.info(GEO_SCAN_EXECUTOR, "Worker stopped");
         })) {

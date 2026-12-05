@@ -136,9 +136,7 @@ public class MachineRegistry {
             var uniqueClasses = collectUniqueTargetClasses(blocks, blockEntityCache);
             var classAsmResults = MachineAsmScanner.precomputeAsmResults(uniqueClasses);
 
-            int registeredCount = 0;
-            int entityBlocks = 0;
-            int errors = 0;
+            int registeredCount = 0, entityBlocks = 0, errors = 0;
             var classStaticResults = new Object2ObjectOpenHashMap<Class<?>, ObjectList<RecipeType<?>>>();
             var deepScanVisited = new ReferenceOpenHashSet<>();
 
@@ -196,27 +194,25 @@ public class MachineRegistry {
 
     private int processBlock(Block block, Item item, @Nullable BlockEntity be,
                              Object2ObjectMap<Class<?>, ObjectList<RecipeType<?>>> asmResults,
-                             Object2ObjectMap<Class<?>, ObjectList<RecipeType<?>>> staticResults,
+                             Object2ObjectMap<Class<?>, ObjectList<RecipeType<?>>> staticRes,
                              ReferenceSet<Object> deepVisited,
-                             MachineRegistryDebugLogger logger) {
-        var targetClass = be != null ? be.getClass() : block.getClass();
-        int matchedCount = scanClassBytecodeASM(targetClass, item, asmResults, logger);
+                             MachineRegistryDebugLogger log) {
+        var tarClass = be != null ? be.getClass() : block.getClass();
+        int matchedCount = scanClassBytecodeASM(tarClass, item, asmResults, log);
 
-        if (be != null) {
-            matchedCount += reflectionScanner.scanBlockEntityInstance(be, item, logger);
-            if (matchedCount == 0) {
-                logger.logDeepScanStart();
-                deepVisited.clear();
-                var rt = reflectionScanner.findRecipeTypeDeep(be, 0, deepVisited, logger);
-                if (rt != null && registerDynamicMachine(rt, item)) {
-                    logger.logDeepResult(rt, item);
-                    matchedCount++;
-                } else {
-                    logger.logDeepResult(null, item);
-                }
-            }
+        if (be == null) return matchedCount + reflectionScanner.scanStaticFieldsOnly(tarClass, item, staticRes, log);
+
+        matchedCount += reflectionScanner.scanBlockEntityInstance(be, item, log);
+        if (matchedCount != 0) return matchedCount;
+
+        log.logDeepScanStart();
+        deepVisited.clear();
+        var rt = reflectionScanner.findRecipeTypeDeep(be, 0, deepVisited, log);
+        if (rt != null && registerDynamicMachine(rt, item)) {
+            log.logDeepResult(rt, item);
+            matchedCount++;
         } else {
-            matchedCount += reflectionScanner.scanStaticFieldsOnly(block.getClass(), item, staticResults, logger);
+            log.logDeepResult(null, item);
         }
 
         return matchedCount;

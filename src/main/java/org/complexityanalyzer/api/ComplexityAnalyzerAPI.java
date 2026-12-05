@@ -120,7 +120,8 @@ public interface ComplexityAnalyzerAPI {
      */
     IRenewableRegistry renewables();
 
-    @ApiStatus.Internal final class Holder {
+    @ApiStatus.Internal
+    final class Holder {
         private static volatile ComplexityAnalyzerAPI instance;
 
         private Holder() {

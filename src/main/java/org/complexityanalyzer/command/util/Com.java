@@ -82,26 +82,31 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
         return arg(a).exec(a, fn);
     }
 
-    @Override protected Com getThis() {
+    @Override
+    protected Com getThis() {
         return this;
     }
 
-    @Override public Com then(ArgumentBuilder<CommandSourceStack, ?> arg) {
+    @Override
+    public Com then(ArgumentBuilder<CommandSourceStack, ?> arg) {
         super.then(arg);
         return this;
     }
 
-    @Override public Com then(CommandNode<CommandSourceStack> arg) {
+    @Override
+    public Com then(CommandNode<CommandSourceStack> arg) {
         super.then(arg);
         return this;
     }
 
-    @Override public Com executes(Command<CommandSourceStack> cmd) {
+    @Override
+    public Com executes(Command<CommandSourceStack> cmd) {
         super.executes(cmd);
         return this;
     }
 
-    @Override public Com requires(Predicate<CommandSourceStack> req) {
+    @Override
+    public Com requires(Predicate<CommandSourceStack> req) {
         super.requires(req);
         return this;
     }
@@ -138,19 +143,23 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
         return executes(ctx -> fn.run(ctx, a.get(ctx), b.get(ctx), c.get(ctx)));
     }
 
-    @FunctionalInterface public interface Getter<T> {
+    @FunctionalInterface
+    public interface Getter<T> {
         T get(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException;
     }
 
-    @FunctionalInterface public interface Fn1<A> {
+    @FunctionalInterface
+    public interface Fn1<A> {
         int run(CommandContext<CommandSourceStack> ctx, A a) throws CommandSyntaxException;
     }
 
-    @FunctionalInterface public interface Fn2<A, B> {
+    @FunctionalInterface
+    public interface Fn2<A, B> {
         int run(CommandContext<CommandSourceStack> ctx, A a, B b) throws CommandSyntaxException;
     }
 
-    @FunctionalInterface public interface Fn3<A, B, C> {
+    @FunctionalInterface
+    public interface Fn3<A, B, C> {
         int run(CommandContext<CommandSourceStack> ctx, A a, B b, C c) throws CommandSyntaxException;
     }
 
@@ -162,75 +171,91 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
             if (p.suggestions() != null) inner.suggests(p.suggestions());
         }
 
-        @Override protected Arg<T> getThis() {
+        @Override
+        protected Arg<T> getThis() {
             return this;
         }
 
-        @Override public ArgumentCommandNode<CommandSourceStack, T> build() {
+        @Override
+        public ArgumentCommandNode<CommandSourceStack, T> build() {
             return inner.build();
         }
 
-        @Override public Arg<T> then(ArgumentBuilder<CommandSourceStack, ?> arg) {
+        @Override
+        public Arg<T> then(ArgumentBuilder<CommandSourceStack, ?> arg) {
             inner.then(arg);
             return this;
         }
 
-        @Override public Arg<T> then(CommandNode<CommandSourceStack> arg) {
+        @Override
+        public Arg<T> then(CommandNode<CommandSourceStack> arg) {
             inner.then(arg);
             return this;
         }
 
-        @Override public Collection<CommandNode<CommandSourceStack>> getArguments() {
+        @Override
+        public Collection<CommandNode<CommandSourceStack>> getArguments() {
             return inner.getArguments();
         }
 
-        @Override public Arg<T> executes(Command<CommandSourceStack> cmd) {
+        @Override
+        public Arg<T> executes(Command<CommandSourceStack> cmd) {
             inner.executes(cmd);
             return this;
         }
 
-        @Override public Command<CommandSourceStack> getCommand() {
+        @Override
+        public Command<CommandSourceStack> getCommand() {
             return inner.getCommand();
         }
 
-        @Override public Arg<T> requires(Predicate<CommandSourceStack> req) {
+        @Override
+        public Arg<T> requires(Predicate<CommandSourceStack> req) {
             inner.requires(req);
             return this;
         }
 
-        @Override public Predicate<CommandSourceStack> getRequirement() {
+        @Override
+        public Predicate<CommandSourceStack> getRequirement() {
             return inner.getRequirement();
         }
 
-        @Override public Arg<T> redirect(CommandNode<CommandSourceStack> target) {
+        @Override
+        public Arg<T> redirect(CommandNode<CommandSourceStack> target) {
             inner.redirect(target);
             return this;
         }
 
-        @Override public Arg<T> redirect(CommandNode<CommandSourceStack> target, SingleRedirectModifier<CommandSourceStack> modifier) {
+        @Override
+        public Arg<T> redirect(CommandNode<CommandSourceStack> target, SingleRedirectModifier<CommandSourceStack> modifier) {
             inner.redirect(target, modifier);
             return this;
         }
 
-        @Override public Arg<T> fork(CommandNode<CommandSourceStack> target, RedirectModifier<CommandSourceStack> modifier) {
+        @Override
+        public Arg<T> fork(CommandNode<CommandSourceStack> target, RedirectModifier<CommandSourceStack> modifier) {
             inner.fork(target, modifier);
             return this;
         }
 
-        @Override public Arg<T> forward(CommandNode<CommandSourceStack> target, RedirectModifier<CommandSourceStack> modifier, boolean fork) {
+        @Override
+        public Arg<T> forward(CommandNode<CommandSourceStack> target, RedirectModifier<CommandSourceStack> modifier, boolean fork) {
             inner.forward(target, modifier, fork);
             return this;
         }
 
-        @Override public CommandNode<CommandSourceStack> getRedirect() {
+        @Override
+        public CommandNode<CommandSourceStack> getRedirect() {
             return inner.getRedirect();
         }
 
-        @Override public RedirectModifier<CommandSourceStack> getRedirectModifier() {
+        @Override
+        public RedirectModifier<CommandSourceStack> getRedirectModifier() {
             return inner.getRedirectModifier();
         }
 
-        @Override public boolean isFork() {
+        @Override
+        public boolean isFork() {
             return inner.isFork();
         }
 
@@ -299,7 +324,8 @@ public final class Com extends LiteralArgumentBuilder<CommandSourceStack> {
             return getter.get(ctx, name);
         }
 
-        @Override public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {
+        @Override
+        public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {
             return suggestions != null ? suggestions.getSuggestions(ctx, builder) : Suggestions.empty();
         }
     }

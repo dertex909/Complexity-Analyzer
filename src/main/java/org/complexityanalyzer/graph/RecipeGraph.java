@@ -55,8 +55,7 @@ public class RecipeGraph {
     }
 
     private void appendToAllRecipes(RecipeNode node) {
-        int idx = allRecipes.size();
-        node.setListIndex(idx);
+        node.setListIndex(allRecipes.size());
         allRecipes.add(node);
     }
 
@@ -103,25 +102,23 @@ public class RecipeGraph {
 
         if (isDuplicate) return;
 
-        if (node.isPlaceholder() && node.getPlaceholderId() != null && !node.getPlaceholderId().isEmpty()) {
-            try {
-                var fluidId = ResourceLocation.parse(node.getPlaceholderId());
-                var list = recipesByFluid.computeIfAbsent(fluidId, k -> new ObjectArrayList<>(2));
-                int dupIdx = list.indexOf(node);
-                if (dupIdx != -1) {
-                    var existing = list.get(dupIdx);
-                    if (node.getFluidOutputs().size() > existing.getFluidOutputs().size()) {
-                        list.set(dupIdx, node);
-                        replaceOrAddInAllRecipes(existing, node);
-                        registerFluidOutputs(node);
-                    }
-                    return;
-                } else {
-                    list.add(node);
+        if (node.isPlaceholder() && node.getPlaceholderId() != null && !node.getPlaceholderId().isEmpty()) try {
+            var fluidId = ResourceLocation.parse(node.getPlaceholderId());
+            var list = recipesByFluid.computeIfAbsent(fluidId, k -> new ObjectArrayList<>(2));
+            int dupIdx = list.indexOf(node);
+            if (dupIdx != -1) {
+                var existing = list.get(dupIdx);
+                if (node.getFluidOutputs().size() > existing.getFluidOutputs().size()) {
+                    list.set(dupIdx, node);
+                    replaceOrAddInAllRecipes(existing, node);
+                    registerFluidOutputs(node);
                 }
-            } catch (Exception e) {
-                ComplexityAnalyzer.LOGGER.warn(RECIPE_GRAPH, "Invalid placeholder ID: {}", node.getPlaceholderId());
+                return;
+            } else {
+                list.add(node);
             }
+        } catch (Exception e) {
+            ComplexityAnalyzer.LOGGER.warn(RECIPE_GRAPH, "Invalid placeholder ID: {}", node.getPlaceholderId());
         }
 
         appendToAllRecipes(node);
@@ -136,10 +133,9 @@ public class RecipeGraph {
     private void registerFluidOutputs(RecipeNode node) {
         for (var stack : node.getFluidOutputs()) {
             var normalized = normalize(stack.getFluid());
-            if (normalized != EMPTY) {
-                var foList = recipesByFluidOutput.computeIfAbsent(normalized, k -> new ObjectArrayList<>(2));
-                if (!foList.contains(node)) foList.add(node);
-            }
+            if (normalized == EMPTY) continue;
+            var foList = recipesByFluidOutput.computeIfAbsent(normalized, k -> new ObjectArrayList<>(2));
+            if (!foList.contains(node)) foList.add(node);
         }
     }
 

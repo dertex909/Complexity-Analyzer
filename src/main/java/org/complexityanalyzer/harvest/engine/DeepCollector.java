@@ -96,8 +96,7 @@ public final class DeepCollector {
         }
         if (TerminalTypeRegistry.isTerminalType(obj.getClass()) || !visited.add(obj)) return;
 
-        var meta = RecipeMetadata.getMeta(obj.getClass());
-        for (var f : meta.scanFields()) {
+        for (var f : RecipeMetadata.getMeta(obj.getClass()).scanFields()) {
             try {
                 traverse(f.get(obj), depth + 1, visited, visitor);
             } catch (Throwable ignored) {

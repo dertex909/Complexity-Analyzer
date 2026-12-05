@@ -68,15 +68,15 @@ public final class DynamicRecipeHarvester {
         try (var ignored = ProbeScope.open()) {
             ComplexityAnalyzer.LOGGER.debug(DYNAMIC_RECIPE_HARVESTER, "Starting autonomous dynamic recipe probe...");
 
-            var recipeManager = level.getRecipeManager();
-            var inputTypeMap = getTypeMap(recipeManager);
-            ComplexityAnalyzer.LOGGER.debug(DYNAMIC_RECIPE_HARVESTER, "Discovered {} recipe type input mappings for dynamic probe.", inputTypeMap.size());
-
             var allItems = GameRegistryManager.getAllItems();
             if (allItems.isEmpty()) {
                 ComplexityAnalyzer.LOGGER.info(DYNAMIC_RECIPE_HARVESTER, "No registered items, skipping dynamic probe.");
                 return;
             }
+
+            var recipeManager = level.getRecipeManager();
+            var inputTypeMap = getTypeMap(recipeManager);
+            ComplexityAnalyzer.LOGGER.debug(DYNAMIC_RECIPE_HARVESTER, "Discovered {} recipe type input mappings for dynamic probe.", inputTypeMap.size());
 
             var byInputClass = new Object2ObjectLinkedOpenHashMap<Class<?>, ObjectArrayList<RecipeType<?>>>();
             for (var entry : inputTypeMap.object2ObjectEntrySet()) {
@@ -175,10 +175,9 @@ public final class DynamicRecipeHarvester {
         for (var m : methods) {
             if (m.getName().equals(StandardRecipeMethods.ASSEMBLE) && m.getParameterCount() == 2) {
                 var paramType = m.getParameterTypes()[0];
-                if (RecipeInput.class.isAssignableFrom(paramType)) {
-                    if (paramType != RecipeInput.class) return paramType;
-                    bestParam = RecipeInput.class;
-                }
+                if (!RecipeInput.class.isAssignableFrom(paramType)) continue;
+                if (paramType != RecipeInput.class) return paramType;
+                bestParam = RecipeInput.class;
             }
         }
         return bestParam;
@@ -287,14 +286,9 @@ public final class DynamicRecipeHarvester {
         }
 
         private <T extends Recipe<?>> ObjectList<RecipeHolder<T>> filterList(Collection<RecipeHolder<T>> raw) {
-            ObjectArrayList<RecipeHolder<T>> out = null;
-            for (var holder : raw) {
-                if (!known.contains(holder.id())) {
-                    if (out == null) out = new ObjectArrayList<>(4);
-                    out.add(holder);
-                }
-            }
-            return out != null ? out : ObjectLists.emptyList();
+            var out = new ObjectArrayList<RecipeHolder<T>>(0);
+            for (var holder : raw) if (!known.contains(holder.id())) out.add(holder);
+            return !out.isEmpty() ? out : ObjectLists.emptyList();
         }
 
         private record FilteredEntry(Collection<?> rawRef, Collection<?> filtered) {

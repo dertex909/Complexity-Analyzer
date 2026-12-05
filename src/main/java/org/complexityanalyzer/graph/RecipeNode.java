@@ -260,10 +260,7 @@ public class RecipeNode {
             result = 31 * result + fluidIngredients.hashCode();
 
             int outputsHash = 1;
-            for (var stack : itemOutputs) {
-                int stackHash = ItemStackIdentity.hashItemDataAndCount(stack);
-                outputsHash = 31 * outputsHash + stackHash;
-            }
+            for (var s : itemOutputs) outputsHash = 31 * outputsHash + ItemStackIdentity.hashItemDataAndCount(s);
             result = 31 * result + outputsHash;
 
             int fluidOutputsHash = 1;

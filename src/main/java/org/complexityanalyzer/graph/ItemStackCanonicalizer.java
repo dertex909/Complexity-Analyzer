@@ -31,9 +31,8 @@ public final class ItemStackCanonicalizer {
 
     public static ItemStack canonicalize(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return ItemStack.EMPTY;
-        int count = stack.getCount();
         var base = CACHE.computeIfAbsent(new Key(stack), k -> stack.copyWithCount(1));
-        return base.copyWithCount(count);
+        return base.copyWithCount(stack.getCount());
     }
 
     public static void clear() {

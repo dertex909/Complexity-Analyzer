@@ -109,27 +109,23 @@ public final class FastHarvester {
                 for (var acc : accessors.itemAccessors()) {
                     try {
                         var raw = acc.extract(recipe, level);
-                        if (raw != null && extRaw.add(raw)) {
-                            var tempItems = new ObjectArrayList<ItemStack>();
-                            DeepCollector.collectItems(raw, tempItems, 0, visited);
-                            for (var stack : tempItems) {
-                                if (stack.isEmpty() || stack.getItem() == AIR) continue;
-                                if (apiResultItem != null && stack.getItem() == apiResultItem) {
-                                    boolean alreadyPresent = false;
-                                    for (var existing : outputItems) {
-                                        if (existing.getItem() == apiResultItem) {
-                                            alreadyPresent = true;
-                                            if (stack.getCount() > existing.getCount()) {
-                                                existing.setCount(stack.getCount());
-                                            }
-                                            break;
-                                        }
-                                    }
-                                    if (!alreadyPresent) outputItems.add(stack.copy());
-                                } else {
-                                    inputItems.add(stack);
-                                }
+                        if (!(raw != null && extRaw.add(raw))) continue;
+                        var tempItems = new ObjectArrayList<ItemStack>();
+                        DeepCollector.collectItems(raw, tempItems, 0, visited);
+                        for (var stack : tempItems) {
+                            if (stack.isEmpty() || stack.getItem() == AIR) continue;
+                            if (!(apiResultItem != null && stack.getItem() == apiResultItem)) {
+                                inputItems.add(stack);
+                                continue;
                             }
+                            boolean alreadyPresent = false;
+                            for (var existing : outputItems) {
+                                if (!(existing.getItem() == apiResultItem)) continue;
+                                alreadyPresent = true;
+                                if (stack.getCount() > existing.getCount()) existing.setCount(stack.getCount());
+                                break;
+                            }
+                            if (!alreadyPresent) outputItems.add(stack.copy());
                         }
                     } catch (Throwable ignoredE) {
                     }
@@ -160,12 +156,12 @@ public final class FastHarvester {
                                 visitedSecondary.clear();
                                 DeepCollector.collectFluids(raw, outputFluids, 0, visitedSecondary);
                             }
-                        } else {
-                            if (raw instanceof FluidStack fs && !fs.isEmpty()) {
-                                inputFluids.add(fs.copy());
-                            } else if (extRaw.add(raw)) {
-                                DeepCollector.collectFluids(raw, inputFluids, 0, visited);
-                            }
+                            continue;
+                        }
+                        if (raw instanceof FluidStack fs && !fs.isEmpty()) {
+                            inputFluids.add(fs.copy());
+                        } else if (extRaw.add(raw)) {
+                            DeepCollector.collectFluids(raw, inputFluids, 0, visited);
                         }
                     } catch (Throwable ignoredE) {
                     }

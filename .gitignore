@@ -8,6 +8,7 @@
 /logs/
 /.vscode/
 /.eclipse/
+/.venv/
 /user_jvm_args.txt
 /*.log
 /VERSIONING.md

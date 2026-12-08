@@ -185,7 +185,6 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest request) {
-        boolean keepAlive = HttpUtil.isKeepAlive(request);
 
         if (!request.decoderResult().isSuccess()) {
             sendError(ctx, HttpResponseStatus.BAD_REQUEST, false);
@@ -193,8 +192,7 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
         }
 
         String uri = request.uri();
-        String currentToken = getToken();
-        String prefix = ROOT_PATH + currentToken;
+        String prefix = ROOT_PATH + getToken();
 
         if (!uri.equals(prefix) && !uri.startsWith(prefix + ROOT_PATH)) {
             sendError(ctx, HttpResponseStatus.FORBIDDEN, false);
@@ -206,6 +204,7 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
         String rawPath = uri.substring(prefix.length());
         int queryIndex = rawPath.indexOf('?');
         String path = queryIndex != -1 ? rawPath.substring(0, queryIndex) : rawPath;
+        boolean keepAlive = HttpUtil.isKeepAlive(request);
 
         if (path.isEmpty() || path.equals(ROOT_PATH)) path = ROUTE_INDEX;
 
@@ -219,17 +218,15 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
         } else if (path.equals(ROUTE_CABIN)) {
             handleCabin(ctx, keepAlive);
         } else {
-            final String targetPath = path;
-            final boolean finalKeepAlive = keepAlive;
-            final String finalToken = currentToken;
+            var targetPath = path;
 
             try {
                 ThreadPoolManager.getInstance().getComputePool().execute(() -> {
                     if (!ctx.channel().isActive()) return;
                     if (targetPath.startsWith(PREFIX_PATH)) {
-                        handleExternalResource(ctx, targetPath.substring(PREFIX_PATH.length()), finalKeepAlive);
+                        handleExternalResource(ctx, targetPath.substring(PREFIX_PATH.length()), keepAlive);
                     } else {
-                        serveResource(ctx, targetPath, getMimeType(targetPath), finalToken, finalKeepAlive);
+                        serveResource(ctx, targetPath, getMimeType(targetPath), getToken(), keepAlive);
                     }
                 });
             } catch (RejectedExecutionException e) {

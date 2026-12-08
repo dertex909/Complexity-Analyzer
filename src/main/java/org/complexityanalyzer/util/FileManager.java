@@ -34,6 +34,7 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.StandardOpenOption.*;
@@ -54,6 +55,19 @@ public final class FileManager {
         public @NotNull FileVisitResult postVisitDirectory(@NotNull Path dir, IOException exc) throws IOException {
             if (exc != null) throw exc;
             Files.delete(dir);
+            return FileVisitResult.CONTINUE;
+        }
+    };
+
+    private static final Function<Consumer<Path>, FileVisitor<Path>> WALK_DIRECTORIES_VISITOR = action -> new SimpleFileVisitor<>() {
+        @Override
+        public @NotNull FileVisitResult preVisitDirectory(@NotNull Path dir, @NotNull BasicFileAttributes attrs) {
+            action.accept(dir);
+            return FileVisitResult.CONTINUE;
+        }
+
+        @Override
+        public @NotNull FileVisitResult visitFileFailed(@NotNull Path file, @NotNull IOException exc) {
             return FileVisitResult.CONTINUE;
         }
     };
@@ -220,18 +234,7 @@ public final class FileManager {
         if (!isDirectory(root)) return;
 
         try {
-            Files.walkFileTree(root, new SimpleFileVisitor<>() {
-                @Override
-                public @NotNull FileVisitResult preVisitDirectory(@NotNull Path dir, @NotNull BasicFileAttributes attrs) {
-                    action.accept(dir);
-                    return FileVisitResult.CONTINUE;
-                }
-
-                @Override
-                public @NotNull FileVisitResult visitFileFailed(@NotNull Path file, @NotNull IOException exc) {
-                    return FileVisitResult.CONTINUE;
-                }
-            });
+            Files.walkFileTree(root, WALK_DIRECTORIES_VISITOR.apply(action));
         } catch (IOException ignored) {
         }
     }

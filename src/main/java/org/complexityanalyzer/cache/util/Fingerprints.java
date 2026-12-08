@@ -112,10 +112,10 @@ public final class Fingerprints {
                     acc += h;
                 }
             }
+            return acc;
         } catch (Throwable t) {
             ComplexityAnalyzer.LOGGER.warn(CACHE_FINGERPRINTS, "Failed to hash geo data: {}", t.toString());
             return 0L;
         }
-        return acc;
     }
 }

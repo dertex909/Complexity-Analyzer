@@ -81,12 +81,11 @@ public final class ResourceCache implements ManagedCache {
         writeResourceDataFields(buf, data);
         boolean hasAttachment = data.hasAttachment(attachmentType);
         buf.writeBoolean(hasAttachment);
-        if (hasAttachment) {
-            var value = data.get(attachmentType);
-            var encoded = codec.encodeStart(JsonOps.INSTANCE, value).result().orElseThrow(() ->
-                    new IllegalStateException("Could not encode resource attachment " + attachmentType.getName()));
-            buf.writeUtf(encoded.toString());
-        }
+        if (!hasAttachment) return;
+        var value = data.get(attachmentType);
+        var encoded = codec.encodeStart(JsonOps.INSTANCE, value).result().orElseThrow(() ->
+                new IllegalStateException("Could not encode resource attachment " + attachmentType.getName()));
+        buf.writeUtf(encoded.toString());
     }
 
     private static void writeResourceDataFields(FriendlyByteBuf buf, BaseResourceData data) {
@@ -113,15 +112,13 @@ public final class ResourceCache implements ManagedCache {
     @Nullable
     public static <T> BaseResourceData readResourceData(FriendlyByteBuf buf, Item item, IResourceSource source, Class<T> attachmentType, Codec<T> codec) {
         var builder = readResourceDataFields(buf, item, source);
-        if (buf.readBoolean()) {
-            var encoded = buf.readUtf();
-            if (builder != null) {
-                var decoded = codec.parse(JsonOps.INSTANCE, JsonParser.parseString(encoded)).result().orElseThrow(() ->
-                        new IllegalStateException("Could not decode resource attachment " + attachmentType.getName()));
-                builder.put(attachmentType, decoded);
-            }
-        }
-        return builder != null ? builder.build() : null;
+        var encoded = buf.readBoolean() ? buf.readUtf() : null;
+        if (builder == null) return null;
+        if (encoded == null) return builder.build();
+
+        var decoded = codec.parse(JsonOps.INSTANCE, JsonParser.parseString(encoded)).result().orElseThrow(() ->
+                new IllegalStateException("Could not decode resource attachment " + attachmentType.getName()));
+        return builder.put(attachmentType, decoded).build();
     }
 
     @Nullable

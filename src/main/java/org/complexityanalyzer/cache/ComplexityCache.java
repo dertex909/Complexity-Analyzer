@@ -53,11 +53,10 @@ public class ComplexityCache {
         if (result != null) {
             hits.incrementAndGet();
             return result;
-        } else {
-            cache.remove(item, ref);
-            misses.incrementAndGet();
-            return null;
         }
+        cache.remove(item, ref);
+        misses.incrementAndGet();
+        return null;
     }
 
     public void put(Item item, ItemComplexity complexity) {

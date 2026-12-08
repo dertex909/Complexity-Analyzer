@@ -71,8 +71,7 @@ public final class MachineRegistryCache implements ManagedCache {
         if (!FileManager.isRegularFile(file)) return -1;
 
         try {
-            byte[] bytes = FileManager.readCompressedBytes(file);
-            var raw = Unpooled.wrappedBuffer(bytes);
+            var raw = Unpooled.wrappedBuffer(FileManager.readCompressedBytes(file));
             try (var ignored = Scope.release(raw)) {
                 var buf = new FriendlyByteBuf(raw);
 
@@ -102,10 +101,9 @@ public final class MachineRegistryCache implements ManagedCache {
                     for (int j = 0; j < itemCount; j++) {
                         var itemId = buf.readResourceLocation();
                         var item = GameRegistryManager.getItem(itemId);
-                        if (item != null && item != AIR) {
-                            list.add(item);
-                            restored++;
-                        }
+                        if (item == null || item == AIR) continue;
+                        list.add(item);
+                        restored++;
                     }
                     if (!list.isEmpty()) target.put(typeId, list);
                 }

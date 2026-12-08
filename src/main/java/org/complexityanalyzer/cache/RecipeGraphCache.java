@@ -152,8 +152,7 @@ public final class RecipeGraphCache implements ManagedCache {
 
     private static ItemStack readItemStack(RegistryFriendlyByteBuf buf) {
         try {
-            var stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
-            return ItemStackCanonicalizer.canonicalize(stack);
+            return ItemStackCanonicalizer.canonicalize(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
         } catch (Throwable t) {
             ComplexityAnalyzer.LOGGER.warn(RECIPE_GRAPH_CACHE, "Failed to load item stack from cache!", t);
             return ItemStack.EMPTY;
@@ -163,11 +162,11 @@ public final class RecipeGraphCache implements ManagedCache {
     private static void writeFluidStack(RegistryFriendlyByteBuf buf, FluidStack stack) {
         if (stack == null || stack.isEmpty()) {
             buf.writeBoolean(false);
-        } else {
-            buf.writeBoolean(true);
-            buf.writeResourceLocation(fluidId(stack.getFluid()));
-            buf.writeVarInt(stack.getAmount());
+            return;
         }
+        buf.writeBoolean(true);
+        buf.writeResourceLocation(fluidId(stack.getFluid()));
+        buf.writeVarInt(stack.getAmount());
     }
 
     private static FluidStack readFluidStack(RegistryFriendlyByteBuf buf) {
@@ -269,8 +268,7 @@ public final class RecipeGraphCache implements ManagedCache {
         if (!FileManager.isRegularFile(file)) return null;
 
         try {
-            byte[] bytes = FileManager.readCompressedBytes(file);
-            var raw = Unpooled.wrappedBuffer(bytes);
+            var raw = Unpooled.wrappedBuffer(FileManager.readCompressedBytes(file));
             try (var ignored = Scope.release(raw)) {
                 var buf = new RegistryFriendlyByteBuf(raw, level.registryAccess(), ConnectionType.NEOFORGE);
 

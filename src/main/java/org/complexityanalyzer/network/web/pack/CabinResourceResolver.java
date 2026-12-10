@@ -87,23 +87,21 @@ public final class CabinResourceResolver {
     public static String getExternalMimeType(String namespace, String subpath) {
         var registry = getOrBuildRegistry(CabinNettyHandler.getToken());
         var mimeTypes = registry.mimeTypesByNamespace().get(namespace);
-        if (mimeTypes != null) {
-            var normalizedPath = subpath.toLowerCase(Locale.ROOT);
-            String matchedExtension = null;
-            String matchedMimeType = null;
+        if (mimeTypes == null) return CabinNettyHandler.getMimeType(subpath);
 
-            for (var entry : mimeTypes.object2ObjectEntrySet()) {
-                var extension = entry.getKey();
-                if (normalizedPath.endsWith(extension) && (matchedExtension == null || extension.length() > matchedExtension.length())) {
-                    matchedExtension = extension;
-                    matchedMimeType = entry.getValue();
-                }
-            }
+        var normalizedPath = subpath.toLowerCase(Locale.ROOT);
+        int bestLen = -1;
+        String matchedMimeType = null;
 
-            if (matchedMimeType != null) return matchedMimeType;
+        for (var entry : mimeTypes.object2ObjectEntrySet()) {
+            var ext = entry.getKey();
+            if (ext.length() <= bestLen) continue;
+            if (!normalizedPath.endsWith(ext)) continue;
+            bestLen = ext.length();
+            matchedMimeType = entry.getValue();
         }
 
-        return CabinNettyHandler.getMimeType(subpath);
+        return matchedMimeType != null ? matchedMimeType : CabinNettyHandler.getMimeType(subpath);
     }
 
     public static String buildTabsJson(String token) {

@@ -340,10 +340,9 @@ public final class GeoScanCommands {
 
     private static @Nullable GeoAnalysisManager requireManager(CommandSourceStack source, OutputManager output) {
         var manager = AnalysisEngine.getInstance().getGeoManager();
-        if (manager == null) {
-            output.sendFailure(source, Component.translatable("complexityanalyzer.command.geoscan.not_initialized"));
-        }
-        return manager;
+        if (manager != null) return manager;
+        output.sendFailure(source, Component.translatable("complexityanalyzer.command.geoscan.not_initialized"));
+        return null;
     }
 
     private static Component formatDimensionName(ResourceLocation dimId) {

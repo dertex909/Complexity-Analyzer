@@ -191,10 +191,9 @@ public final class ResourceCache implements ManagedCache {
                     var list = keep ? new ObjectArrayList<T>(n) : null;
                     for (int j = 0; j < n; j++) {
                         var element = reader.read(buf, item);
-                        if (list != null && element != null) {
-                            list.add(element);
-                            restored++;
-                        }
+                        if (list == null || element == null) continue;
+                        list.add(element);
+                        restored++;
                     }
                     if (list != null && !list.isEmpty()) target.put(item, list);
                 }

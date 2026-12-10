@@ -144,11 +144,10 @@ public class OutputManager {
         server.execute(() -> {
             var players = server.getPlayerList().getPlayers();
             for (var player : players) {
-                if (player.hasPermissions(2)) {
-                    var adminPrefix = styled(ServerLanguage.translateForPlayer(Component.translatable("complexityanalyzer.output.admin_prefix"), player), ChatFormatting.GRAY);
-                    var translatedBody = styled(ServerLanguage.translateForPlayer(message, player), ChatFormatting.ITALIC);
-                    player.sendSystemMessage(concat(adminPrefix, translatedBody));
-                }
+                if (!player.hasPermissions(2)) continue;
+                var adminPrefix = styled(ServerLanguage.translateForPlayer(Component.translatable("complexityanalyzer.output.admin_prefix"), player), ChatFormatting.GRAY);
+                var translatedBody = styled(ServerLanguage.translateForPlayer(message, player), ChatFormatting.ITALIC);
+                player.sendSystemMessage(concat(adminPrefix, translatedBody));
             }
 
             var consolePrefix = styled(ServerLanguage.translateForPlayer(Component.translatable("complexityanalyzer.output.admin_prefix"), null), ChatFormatting.GRAY);

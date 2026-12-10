@@ -67,10 +67,9 @@ public final class WebLifecycleEvents {
 
     @SubscribeEvent
     public static void onConfigReload(ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() == SPEC) {
-            ComplexityAnalyzer.LOGGER.info(WEB_LIFECYCLE, "Config reloaded, updating token & restarting web server...");
-            CabinNettyHandler.resetToken();
-            StandaloneWebServer.start();
-        }
+        if (event.getConfig().getSpec() != SPEC) return;
+        ComplexityAnalyzer.LOGGER.info(WEB_LIFECYCLE, "Config reloaded, updating token & restarting web server...");
+        CabinNettyHandler.resetToken();
+        StandaloneWebServer.start();
     }
 }

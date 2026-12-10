@@ -191,9 +191,8 @@ public final class AnalyzeCommand {
         output.sendStatusLine(source, "ℹ", "complexityanalyzer.command.analyze.status_section", AQUA);
         output.sendSubEntry(source, "complexityanalyzer.command.analyze.valid_label", validKey, GRAY, statusColor);
 
-        if (optimal.getErrorMessage() != null) {
-            output.sendSubEntry(source, "complexityanalyzer.command.analyze.error_label", optimal.getErrorMessage(), RED, RED);
-        }
+        if (optimal.getErrorMessage() == null) return;
+        output.sendSubEntry(source, "complexityanalyzer.command.analyze.error_label", optimal.getErrorMessage(), RED, RED);
     }
 
     private record SourceWithCost(BaseResourceData data, double fullCost) {

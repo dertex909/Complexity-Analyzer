@@ -185,16 +185,12 @@ public final class ViewerWatcher {
     }
 
     private static void cancelTree(Path deletedPath, Object2ObjectOpenHashMap<Path, WatchKey> directoryKeys) {
-        var deletedDirectories = new ObjectArrayList<Path>();
-        for (var watchedDirectory : directoryKeys.keySet()) {
-            if (watchedDirectory.equals(deletedPath) || watchedDirectory.startsWith(deletedPath)) {
-                deletedDirectories.add(watchedDirectory);
-            }
-        }
-
-        for (var deletedDirectory : deletedDirectories) {
-            var key = directoryKeys.remove(deletedDirectory);
+        for (var it = directoryKeys.object2ObjectEntrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            if (!entry.getKey().startsWith(deletedPath)) continue;
+            var key = entry.getValue();
             if (key != null) key.cancel();
+            it.remove();
         }
     }
 

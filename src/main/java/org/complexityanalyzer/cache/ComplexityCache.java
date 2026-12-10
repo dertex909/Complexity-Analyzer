@@ -61,7 +61,6 @@ public class ComplexityCache {
 
     public void put(Item item, ItemComplexity complexity) {
         if (item == null || complexity == null) return;
-
         cache.put(item, new SoftReference<>(complexity));
         categoryCache.put(item, new SoftReference<>(complexity.getCategory()));
     }
@@ -70,7 +69,6 @@ public class ComplexityCache {
     public ComplexityCategory getCategory(Item item) {
         var ref = categoryCache.get(item);
         if (ref == null) return null;
-
         var result = ref.get();
         if (result == null) categoryCache.remove(item, ref);
         return result;

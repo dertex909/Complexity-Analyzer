@@ -76,11 +76,10 @@ public class DepthAnalyzer {
                     boolean hasValidDeps = false;
                     for (var entry : source.getSourceItems().reference2DoubleEntrySet()) {
                         var dep = entry.getKey();
-                        if (dep != item) {
-                            int depDepth = getDepth(dep);
-                            if (depDepth > maxSourceDepth) maxSourceDepth = depDepth;
-                            hasValidDeps = true;
-                        }
+                        if (dep == item) continue;
+                        int depDepth = getDepth(dep);
+                        maxSourceDepth = Math.max(maxSourceDepth, depDepth);
+                        hasValidDeps = true;
                     }
                     if (hasValidDeps) {
                         int depthVal = 1 + maxSourceDepth;
@@ -130,17 +129,13 @@ public class DepthAnalyzer {
             return optimal;
         }
 
-        if (hasFiniteBaseSource(item)) return null;
+        if (hasFiniteBaseSource(item) || graph == null || !graph.hasRecipe(item)) return null;
 
-        if (graph != null && graph.hasRecipe(item)) {
-            var bestFromGraph = graph.getBestRecipe(item);
-            if (bestFromGraph != null && !bestFromGraph.isBaseRecipe()) {
-                recipeCache.put(item, bestFromGraph);
-                return bestFromGraph;
-            }
-        }
+        var bestFromGraph = graph.getBestRecipe(item);
+        if (bestFromGraph == null || bestFromGraph.isBaseRecipe()) return null;
 
-        return null;
+        recipeCache.put(item, bestFromGraph);
+        return bestFromGraph;
     }
 
     private boolean hasFiniteBaseSource(Item item) {

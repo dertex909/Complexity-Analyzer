@@ -63,11 +63,10 @@ public enum ComplexityCategory {
 
         int idx = 0;
         for (var v : allValues) {
-            if (v != UNCALCULABLE && v != ABSOLUTE) {
-                CALCULABLE_CATEGORIES[idx] = v;
-                UPPER_BOUNDS[idx] = v.maxComplexity;
-                idx++;
-            }
+            if (v == UNCALCULABLE || v == ABSOLUTE) continue;
+            CALCULABLE_CATEGORIES[idx] = v;
+            UPPER_BOUNDS[idx] = v.maxComplexity;
+            idx++;
         }
     }
 

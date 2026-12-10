@@ -92,10 +92,11 @@ public final class WebPackScanner {
             var source = new WebResourceSource.PathSource(packDir);
 
             for (var file : FileManager.list(packDir)) {
-                if (FileManager.isRegularFile(file) && file.getFileName().toString().endsWith(WebTabManifest.TAB_FILE_SUFFIX)) {
-                    try (var in = FileManager.openInputStream(file)) {
-                        tryRegisterTab(in, defaultNs, source, ctx);
-                    }
+                if (!FileManager.isRegularFile(file)) continue;
+                if (!file.getFileName().toString().endsWith(WebTabManifest.TAB_FILE_SUFFIX)) continue;
+
+                try (var in = FileManager.openInputStream(file)) {
+                    tryRegisterTab(in, defaultNs, source, ctx);
                 }
             }
         } catch (Exception e) {
@@ -108,19 +109,19 @@ public final class WebPackScanner {
             var archiveBytes = FileManager.readAllBytes(zipPath);
             var fileName = zipPath.getFileName().toString();
             var baseName = fileName.endsWith(ZIP_SUFFIX) ? fileName.substring(0, fileName.length() - ZIP_SUFFIX.length()) : fileName;
-
             var defaultNs = WebTabManifest.normalizeNamespace(baseName);
             var source = new WebResourceSource.ZipFileSource(zipPath, archiveBytes);
 
             try (var zip = new ZipInputStream(new ByteArrayInputStream(archiveBytes), StandardCharsets.UTF_8)) {
-                var entry = zip.getNextEntry();
-                while (entry != null) {
+                while (true) {
+                    var entry = zip.getNextEntry();
+                    if (entry == null) break;
+                    if (entry.isDirectory()) continue;
                     var name = entry.getName();
-                    if (!entry.isDirectory() && name.endsWith(WebTabManifest.TAB_FILE_SUFFIX) && !name.contains("/")) {
-                        var manifestBytes = zip.readAllBytes();
-                        tryRegisterTab(new ByteArrayInputStream(manifestBytes), defaultNs, source, ctx);
-                    }
-                    entry = zip.getNextEntry();
+                    if (name.contains("/")) continue;
+                    if (!name.endsWith(WebTabManifest.TAB_FILE_SUFFIX)) continue;
+                    var manifestBytes = zip.readAllBytes();
+                    tryRegisterTab(new ByteArrayInputStream(manifestBytes), defaultNs, source, ctx);
                 }
             }
         } catch (Exception e) {
@@ -132,21 +133,19 @@ public final class WebPackScanner {
         var parsed = WebTabManifest.parse(in, defaultNs, ctx.token);
         if (parsed == null) return;
         var tab = parsed.tab();
-
         var id = tab.get(WebTabManifest.PROP_ID).getAsString();
-        var ns = tab.get(WebTabManifest.PROP_NAMESPACE).getAsString();
+        if (!ctx.seenTabIds.add(id)) return;
 
-        if (ctx.seenTabIds.add(id)) {
-            ctx.sources.compute(ns, (key, existing) -> {
-                if (existing == null) return source;
-                if (existing.equals(source)) return existing;
-                ComplexityAnalyzer.LOGGER.warn(WEB_PACK_SCANNER, "Namespace collision for '{}'! Merging sources to prevent 404s.", ns);
-                if (existing instanceof WebResourceSource.CompositeSource composite) return composite.with(source);
-                return new WebResourceSource.CompositeSource(existing, source);
-            });
-            registerMimeTypes(ns, parsed.mimeTypes(), ctx.mimeTypesByNamespace);
-            ctx.tabs.add(tab);
-        }
+        var ns = tab.get(WebTabManifest.PROP_NAMESPACE).getAsString();
+        ctx.sources.compute(ns, (key, existing) -> {
+            if (existing == null) return source;
+            if (existing.equals(source)) return existing;
+            ComplexityAnalyzer.LOGGER.warn(WEB_PACK_SCANNER, "Namespace collision for '{}'! Merging sources to prevent 404s.", ns);
+            if (existing instanceof WebResourceSource.CompositeSource composite) return composite.with(source);
+            return new WebResourceSource.CompositeSource(existing, source);
+        });
+        registerMimeTypes(ns, parsed.mimeTypes(), ctx.mimeTypesByNamespace);
+        ctx.tabs.add(tab);
     }
 
     private static void registerMimeTypes(String namespace, Object2ObjectOpenHashMap<String, String> declaredMimeTypes,
@@ -156,10 +155,10 @@ public final class WebPackScanner {
 
         for (var entry : declaredMimeTypes.object2ObjectEntrySet()) {
             var previous = namespaceMimeTypes.putIfAbsent(entry.getKey(), entry.getValue());
-            if (previous != null && !previous.equals(entry.getValue())) {
-                ComplexityAnalyzer.LOGGER.warn(WEB_PACK_SCANNER, "Conflicting MIME types for namespace '{}' and extension '{}'; keeping '{}'",
-                        namespace, entry.getKey(), previous);
-            }
+            if (previous == null || previous.equals(entry.getValue())) continue;
+
+            ComplexityAnalyzer.LOGGER.warn(WEB_PACK_SCANNER, "Conflicting MIME types for namespace '{}' and extension '{}'; keeping '{}'",
+                    namespace, entry.getKey(), previous);
         }
     }
 }

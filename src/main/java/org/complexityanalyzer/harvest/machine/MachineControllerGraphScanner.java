@@ -84,9 +84,8 @@ public final class MachineControllerGraphScanner {
 
             if (block instanceof EntityBlock eb) try {
                 var be = eb.newBlockEntity(ZERO, block.defaultBlockState());
-                if (be != null) {
-                    collectClassMetadata(be.getClass(), item, classToPhysicalItem, virtualClasses, modPackages);
-                }
+                if (be == null) continue;
+                collectClassMetadata(be.getClass(), item, classToPhysicalItem, virtualClasses, modPackages);
             } catch (Throwable ignored) {
             }
         }
@@ -116,15 +115,15 @@ public final class MachineControllerGraphScanner {
             if (recipes.isEmpty()) continue;
 
             var resolvedItem = resolvePhysicalItemBfs(sourceCls, localModGraph, classToPhysicalItem, logger);
-            if (resolvedItem != null && resolvedItem != AIR) {
-                for (var rt : recipes) {
-                    if (registrar.test(rt, resolvedItem)) {
-                        resolvedCount++;
-                        logger.logControllerResolved(modId, sourceCls, rt, resolvedItem);
-                    }
-                }
-            } else {
+            if (resolvedItem == null || resolvedItem == AIR) {
                 logger.logControllerUnresolved(modId, sourceCls, recipes);
+                continue;
+            }
+
+            for (var rt : recipes) {
+                if (!registrar.test(rt, resolvedItem)) continue;
+                resolvedCount++;
+                logger.logControllerResolved(modId, sourceCls, rt, resolvedItem);
             }
         }
 
@@ -168,13 +167,12 @@ public final class MachineControllerGraphScanner {
                 candidates.add(new CandidateResult(item, current, depth, score, step.path));
             }
 
-            if (depth < MAX_GRAPH_DEPTH) {
-                var neighbors = graph.get(current);
-                if (neighbors != null) for (var neighbor : neighbors) {
-                    if (visited.add(neighbor)) {
-                        queue.add(new BfsStep(neighbor, depth + 1, step.path + " -> " + getSafeSimpleName(neighbor)));
-                    }
-                }
+            if (depth >= MAX_GRAPH_DEPTH) continue;
+            var neighbors = graph.get(current);
+            if (neighbors == null) continue;
+            for (var neighbor : neighbors) {
+                if (!visited.add(neighbor)) continue;
+                queue.add(new BfsStep(neighbor, depth + 1, step.path + " -> " + getSafeSimpleName(neighbor)));
             }
         }
 
@@ -196,64 +194,66 @@ public final class MachineControllerGraphScanner {
         return (commonSegments * 100) - (depth * 10);
     }
 
-    private static void scanModClassBytecode(Class<?> clazz, String modPrefix, ObjectSet<String> allowedRoots, Reference2ObjectMap<Class<?>,
-            ObjectList<RecipeType<?>>> directRecipes, Reference2ObjectMap<Class<?>, ReferenceSet<Class<?>>> graph, MachineRegistryDebugLogger logger) {
-        var current = clazz;
+    private static void scanModClassBytecode(Class<?> clazz, String modPrefix, ObjectSet<String> allowedRoots,
+                                             Reference2ObjectMap<Class<?>, ObjectList<RecipeType<?>>> directRecipes,
+                                             Reference2ObjectMap<Class<?>, ReferenceSet<Class<?>>> graph, MachineRegistryDebugLogger logger) {
         var visited = new ObjectOpenHashSet<String>();
 
-        while (isClassInModScope(current.getName(), modPrefix, allowedRoots) && visited.add(current.getName())) {
-            try (var is = MachineAsmScanner.getClassInputStream(current, current.getName())) {
-                if (is != null) {
-                    var cn = new ClassNode();
-                    new ClassReader(is).accept(cn, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-                    var cl = current.getClassLoader();
+        for (var current = clazz; current != null && current != Object.class && isClassInModScope(current.getName(), modPrefix, allowedRoots) && visited.add(current.getName()); current = current.getSuperclass()) {
+            var cn = readClassNode(current);
+            if (cn == null) continue;
 
-                    var recipes = directRecipes.computeIfAbsent(clazz, k -> new ObjectArrayList<>());
-                    int beforeSize = recipes.size();
-                    MachineAsmScanner.scanStaticFields(cl, cn, recipes);
-                    MachineAsmScanner.scanClassMethodBytecode(cl, cn, recipes);
-                    for (int i = beforeSize; i < recipes.size(); i++) {
-                        logger.logControllerDirectRecipe(clazz, recipes.get(i));
-                    }
+            var cl = current.getClassLoader();
+            var recipes = directRecipes.computeIfAbsent(clazz, k -> new ObjectArrayList<>());
+            int beforeSize = recipes.size();
+            MachineAsmScanner.scanStaticFields(cl, cn, recipes);
+            MachineAsmScanner.scanClassMethodBytecode(cl, cn, recipes);
+            for (var i = beforeSize; i < recipes.size(); i++) logger.logControllerDirectRecipe(clazz, recipes.get(i));
+            for (var f : cn.fields) addClassEdgeFromDesc(cl, f.desc, clazz, modPrefix, allowedRoots, graph);
 
-                    for (var f : cn.fields) addClassEdgeFromDesc(cl, f.desc, clazz, modPrefix, allowedRoots, graph);
+            for (var method : cn.methods) {
+                if (method.instructions == null) continue;
+                for (var insn : method.instructions) scanInstruction(insn, cl, clazz, modPrefix, allowedRoots, graph);
+            }
+        }
+    }
 
-                    for (var method : cn.methods) {
-                        if (method.instructions == null) continue;
-                        for (var insn : method.instructions) {
-                            switch (insn) {
-                                case FieldInsnNode f -> {
-                                    addClassEdgeFromInternal(cl, f.owner, clazz, modPrefix, allowedRoots, graph);
-                                    addClassEdgeFromDesc(cl, f.desc, clazz, modPrefix, allowedRoots, graph);
-                                }
-                                case MethodInsnNode m -> {
-                                    addClassEdgeFromInternal(cl, m.owner, clazz, modPrefix, allowedRoots, graph);
-                                    addClassEdgeFromDesc(cl, m.desc, clazz, modPrefix, allowedRoots, graph);
-                                }
-                                case TypeInsnNode t ->
-                                        addClassEdgeFromInternal(cl, t.desc, clazz, modPrefix, allowedRoots, graph);
-                                case LdcInsnNode ldc when ldc.cst instanceof Type t ->
-                                        addClassEdgeFromDesc(cl, t.getDescriptor(), clazz, modPrefix, allowedRoots, graph);
-                                case InvokeDynamicInsnNode idin -> {
-                                    for (var arg : idin.bsmArgs) {
-                                        if (arg instanceof Handle h) {
-                                            addClassEdgeFromInternal(cl, h.getOwner(), clazz, modPrefix, allowedRoots, graph);
-                                        } else if (arg instanceof Type t) {
-                                            addClassEdgeFromDesc(cl, t.getDescriptor(), clazz, modPrefix, allowedRoots, graph);
-                                        }
-                                    }
-                                }
-                                default -> {
-                                }
-                            }
-                        }
+    private static @Nullable ClassNode readClassNode(Class<?> cls) {
+        try (var is = MachineAsmScanner.getClassInputStream(cls, cls.getName())) {
+            if (is == null) return null;
+            var cn = new ClassNode();
+            new ClassReader(is).accept(cn, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return cn;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void scanInstruction(AbstractInsnNode insn, ClassLoader cl, Class<?> clazz, String modPrefix,
+                                        ObjectSet<String> allowedRoots, Reference2ObjectMap<Class<?>, ReferenceSet<Class<?>>> graph) {
+        switch (insn) {
+            case FieldInsnNode f -> {
+                addClassEdgeFromInternal(cl, f.owner, clazz, modPrefix, allowedRoots, graph);
+                addClassEdgeFromDesc(cl, f.desc, clazz, modPrefix, allowedRoots, graph);
+            }
+            case MethodInsnNode m -> {
+                addClassEdgeFromInternal(cl, m.owner, clazz, modPrefix, allowedRoots, graph);
+                addClassEdgeFromDesc(cl, m.desc, clazz, modPrefix, allowedRoots, graph);
+            }
+            case TypeInsnNode t -> addClassEdgeFromInternal(cl, t.desc, clazz, modPrefix, allowedRoots, graph);
+            case LdcInsnNode ldc when ldc.cst instanceof Type t ->
+                    addClassEdgeFromDesc(cl, t.getDescriptor(), clazz, modPrefix, allowedRoots, graph);
+            case InvokeDynamicInsnNode idin -> {
+                for (var arg : idin.bsmArgs) {
+                    if (arg instanceof Handle h) {
+                        addClassEdgeFromInternal(cl, h.getOwner(), clazz, modPrefix, allowedRoots, graph);
+                    } else if (arg instanceof Type t) {
+                        addClassEdgeFromDesc(cl, t.getDescriptor(), clazz, modPrefix, allowedRoots, graph);
                     }
                 }
-            } catch (Throwable ignored) {
             }
-            var superCls = current.getSuperclass();
-            if (superCls == null || superCls == Object.class) break;
-            current = superCls;
+            default -> {
+            }
         }
     }
 
@@ -271,12 +271,10 @@ public final class MachineControllerGraphScanner {
             CLASS_CACHE.put(name, void.class);
             return;
         }
-        if (target == void.class) return;
+        if (target == void.class || target == Object.class || target == source) return;
 
-        if (target != source && target != Object.class) {
-            graph.computeIfAbsent(source, k -> new ReferenceOpenHashSet<>()).add(target);
-            graph.computeIfAbsent(target, k -> new ReferenceOpenHashSet<>()).add(source);
-        }
+        graph.computeIfAbsent(source, k -> new ReferenceOpenHashSet<>()).add(target);
+        graph.computeIfAbsent(target, k -> new ReferenceOpenHashSet<>()).add(source);
     }
 
     private static void addClassEdgeFromDesc(ClassLoader cl, @Nullable String desc, Class<?> source, String modPrefix,
@@ -321,11 +319,10 @@ public final class MachineControllerGraphScanner {
         for (var pkg : packages) {
             String[] parts = pkg.split("\\.");
             int take = Math.min(parts.length, 3);
-            if (take > 0) {
-                var sb = new StringBuilder();
-                for (int i = 0; i < take; i++) sb.append(parts[i]).append('.');
-                roots.add(sb.toString());
-            }
+            if (take <= 0) continue;
+            var sb = new StringBuilder();
+            for (int i = 0; i < take; i++) sb.append(parts[i]).append('.');
+            roots.add(sb.toString());
         }
         return roots;
     }

@@ -54,7 +54,7 @@ public class AnalysisBootstrap {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         ComplexityAnalyzer.LOGGER.info(ANALYSIS_BOOTSTRAP, "Server stopping, shutting down Complexity Analyzer...");
-        AnalysisEngine.getInstance().shutdownCompletely();
+        AnalysisEngine.getInstance().shutdown(true);
         GameRegistryManager.clear();
         LootOptimizer.clear();
         ComplexityAnalyzerAPI.Holder.uninstall();

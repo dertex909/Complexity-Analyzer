@@ -127,10 +127,9 @@ public class AnalysisEngine {
     private void resetFailedToIdle() {
         if (currentState.get() != State.FAILED) return;
         try (var ignored = Scope.lock(stateLock)) {
-            if (currentState.get() == State.FAILED) {
-                currentState.set(State.IDLE);
-                ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Reset from FAILED state to IDLE for retry");
-            }
+            if (currentState.get() != State.FAILED) return;
+            currentState.set(State.IDLE);
+            ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Reset from FAILED state to IDLE for retry");
         }
     }
 
@@ -159,18 +158,17 @@ public class AnalysisEngine {
 
             startGeoScanIfNeeded();
 
-            if (setStateIfCurrent(gen, State.READY, false)) {
-                ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "=== Analysis complete. Mod is operational. ===");
-                safeRunCallback(onComplete);
-                fireAnalysisComplete();
-            }
+            if (!setStateIfCurrent(gen, State.READY, false)) return;
+            ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "=== Analysis complete. Mod is operational. ===");
+            safeRunCallback(onComplete);
+            fireAnalysisComplete();
         } catch (Throwable e) {
             if (isInterrupted() || isSuperseded(gen)) {
                 restoreIdleState(gen);
-            } else {
-                ComplexityAnalyzer.LOGGER.error(ANALYSIS_ENGINE, "Critical error during analysis", e);
-                setStateIfCurrent(gen, State.FAILED, false);
+                return;
             }
+            ComplexityAnalyzer.LOGGER.error(ANALYSIS_ENGINE, "Critical error during analysis", e);
+            setStateIfCurrent(gen, State.FAILED, false);
         }
     }
 
@@ -304,18 +302,13 @@ public class AnalysisEngine {
 
         if (isInterrupted()) return;
 
-        var solver = new SccCondensedSolver(currentGraph, currentSourceManager, this.machineRegistry);
-        var solverResult = solver.solve();
+        var solution = new SccCondensedSolver(currentGraph, currentSourceManager, this.machineRegistry).solve();
 
-        if (isInterrupted()) {
-            ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Analysis was cancelled after solver finished.");
-            return;
-        }
+        if (isInterrupted()) return;
 
         this.depthAnalyzer = new DepthAnalyzer(currentGraph, currentSourceManager);
-        this.depthAnalyzer.setOptimalRecipes(solverResult.optimalRecipes());
-
-        this.calculator = new ComplexityCalculator(currentGraph, this.depthAnalyzer, solverResult, currentSourceManager);
+        this.depthAnalyzer.setOptimalRecipes(solution.optimalRecipes());
+        this.calculator = new ComplexityCalculator(currentGraph, this.depthAnalyzer, solution, currentSourceManager);
 
         SharedSuggestions.refresh();
         ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "All systems refreshed with new data.");
@@ -432,11 +425,9 @@ public class AnalysisEngine {
             return;
         }
 
-        var srv = serverLevel.getServer();
-
         ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "Reload requested. Scheduling on server thread...");
 
-        srv.execute(() -> {
+        serverLevel.getServer().execute(() -> {
             try {
                 performReloadOnServerThread(serverLevel);
             } catch (Exception e) {
@@ -483,7 +474,7 @@ public class AnalysisEngine {
         initializeAsync(serverLevel, () -> ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "✓ Reload complete. System operational."));
     }
 
-    private void shutdownInternal(boolean permanent) {
+    public void shutdown(boolean permanent) {
         if (!isShuttingDown.compareAndSet(false, true)) {
             ComplexityAnalyzer.LOGGER.debug(ANALYSIS_ENGINE, "Shutdown already in progress");
             return;
@@ -517,15 +508,11 @@ public class AnalysisEngine {
             ComplexityAnalyzer.LOGGER.debug(ANALYSIS_ENGINE, "AnalysisEngine state reset to IDLE.");
         }
 
-        if (!permanent) isShuttingDown.set(false);
-    }
+        if (!permanent) {
+            isShuttingDown.set(false);
+            return;
+        }
 
-    public void shutdown() {
-        shutdownInternal(false);
-    }
-
-    public void shutdownCompletely() {
-        shutdownInternal(true);
         ThreadPoolManager.getInstance().shutdown();
         ComplexityAnalyzer.LOGGER.info(ANALYSIS_ENGINE, "AnalysisEngine and ThreadPoolManager fully shutdown.");
     }
@@ -560,9 +547,8 @@ public class AnalysisEngine {
     }
 
     public EngineStats getStats() {
-        if (!isReady()) return new EngineStats(currentState.get(), 0, 0, 0);
         var currentGraph = this.graph;
-        if (currentGraph == null) return new EngineStats(currentState.get(), 0, 0, 0);
+        if (!isReady() || currentGraph == null) return new EngineStats(currentState.get(), 0, 0, 0);
         return new EngineStats(currentState.get(), currentGraph.getAllItems().size(), currentGraph.getTotalRecipeCount(), 0);
     }
 

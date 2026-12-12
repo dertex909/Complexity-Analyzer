@@ -51,7 +51,6 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
     private static final String ROUTE_INDEX = "/index.html";
     private static final String SCHEME_HTTP = "http://";
     private static final String CORS_WILDCARD = "*";
-    private static final char DOT = '.';
     private static final AsciiString TEXT_PLAIN_UTF8 = AsciiString.cached("text/plain; charset=UTF-8");
 
     private static final ConcurrentHashMap.KeySetView<String, Boolean> uniqueVisitors = ConcurrentHashMap.newKeySet();
@@ -159,7 +158,7 @@ public class CabinNettyHandler extends SimpleChannelInboundHandler<FullHttpReque
 
     public static String getMimeType(String path) {
         if (path == null) return HttpHeaderValues.APPLICATION_OCTET_STREAM.toString();
-        int dotIndex = path.lastIndexOf(DOT);
+        int dotIndex = path.lastIndexOf('.');
         if (dotIndex != -1) {
             String ext = path.substring(dotIndex).toLowerCase();
             String mime = MIME_TYPES.get(ext);

@@ -18,6 +18,7 @@
 
 package org.complexityanalyzer.network.web.pack;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.neoforged.fml.ModList;
 import org.complexityanalyzer.ComplexityAnalyzer;
@@ -113,9 +114,7 @@ public final class WebPackScanner {
             var source = new WebResourceSource.ZipFileSource(zipPath, archiveBytes);
 
             try (var zip = new ZipInputStream(new ByteArrayInputStream(archiveBytes), StandardCharsets.UTF_8)) {
-                while (true) {
-                    var entry = zip.getNextEntry();
-                    if (entry == null) break;
+                for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
                     if (entry.isDirectory()) continue;
                     var name = entry.getName();
                     if (name.contains("/")) continue;
@@ -148,7 +147,7 @@ public final class WebPackScanner {
         ctx.tabs.add(tab);
     }
 
-    private static void registerMimeTypes(String namespace, Object2ObjectOpenHashMap<String, String> declaredMimeTypes,
+    private static void registerMimeTypes(String namespace, Object2ObjectMap<String, String> declaredMimeTypes,
                                           Object2ObjectOpenHashMap<String, Object2ObjectOpenHashMap<String, String>> mimeTypesByNamespace) {
         if (declaredMimeTypes.isEmpty()) return;
         var namespaceMimeTypes = mimeTypesByNamespace.computeIfAbsent(namespace, ignored -> new Object2ObjectOpenHashMap<>());

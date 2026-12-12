@@ -231,9 +231,7 @@ public final class FileManager {
     public static void walkDirectories(@NotNull Path root, @NotNull Consumer<Path> action) {
         requireNonNull(root, "Root path cannot be null");
         requireNonNull(action, "Action cannot be null");
-        if (!isDirectory(root)) return;
-
-        try {
+        if (isDirectory(root)) try {
             Files.walkFileTree(root, WALK_DIRECTORIES_VISITOR.apply(action));
         } catch (IOException ignored) {
         }

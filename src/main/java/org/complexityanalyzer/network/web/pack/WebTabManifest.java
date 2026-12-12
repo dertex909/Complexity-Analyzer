@@ -21,6 +21,8 @@ package org.complexityanalyzer.network.web.pack;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.complexityanalyzer.ComplexityAnalyzer;
 import org.complexityanalyzer.network.web.CabinNettyHandler;
@@ -82,14 +84,14 @@ public final class WebTabManifest {
         }
     }
 
-    private static Object2ObjectOpenHashMap<String, String> parseMimeTypes(JsonObject obj) {
-        var mimeTypes = new Object2ObjectOpenHashMap<String, String>();
+    private static Object2ObjectMap<String, String> parseMimeTypes(JsonObject obj) {
         var element = obj.get(PROP_MIME_TYPES);
-        if (element == null) return mimeTypes;
+        if (element == null) return Object2ObjectMaps.emptyMap();
         if (!element.isJsonObject()) {
             ComplexityAnalyzer.LOGGER.warn(WEB_TAB_MANIFEST, "'{}' in {} must be a JSON object", PROP_MIME_TYPES, TAB_FILE_SUFFIX);
-            return mimeTypes;
+            return Object2ObjectMaps.emptyMap();
         }
+        var mimeTypes = new Object2ObjectOpenHashMap<String, String>();
 
         for (var entry : element.getAsJsonObject().entrySet()) {
             var extension = normalizeExtension(entry.getKey());
@@ -141,20 +143,18 @@ public final class WebTabManifest {
     }
 
     private static void prefixUrl(JsonObject obj, String targetKey, String sourceKey, String base) {
-        if (obj.has(sourceKey)) {
-            var val = obj.get(sourceKey).getAsString().trim();
-            if (!val.isBlank()) obj.addProperty(targetKey, base + WebPackPaths.cleanPath(val));
-        }
+        if (!obj.has(sourceKey)) return;
+        var val = obj.get(sourceKey).getAsString().trim();
+        if (!val.isBlank()) obj.addProperty(targetKey, base + WebPackPaths.cleanPath(val));
     }
 
     private static void prefixUrls(JsonObject obj, String key, String base) {
-        if (obj.has(key) && obj.get(key).isJsonArray()) {
-            var arr = new JsonArray();
-            for (var elem : obj.getAsJsonArray(key)) arr.add(base + WebPackPaths.cleanPath(elem.getAsString()));
-            obj.add(key, arr);
-        }
+        if (!obj.has(key) || !obj.get(key).isJsonArray()) return;
+        var arr = new JsonArray();
+        for (var elem : obj.getAsJsonArray(key)) arr.add(base + WebPackPaths.cleanPath(elem.getAsString()));
+        obj.add(key, arr);
     }
 
-    public record ParsedTab(JsonObject tab, Object2ObjectOpenHashMap<String, String> mimeTypes) {
+    public record ParsedTab(JsonObject tab, Object2ObjectMap<String, String> mimeTypes) {
     }
 }

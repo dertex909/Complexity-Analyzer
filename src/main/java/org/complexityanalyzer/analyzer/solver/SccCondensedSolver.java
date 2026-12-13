@@ -53,14 +53,7 @@ public final class SccCondensedSolver {
     private static final byte K_ITEM = 0;
     private static final byte K_FLUID = 1;
 
-    private final RecipeGraph graph;
-    private final SourceManager sourceManager;
-    private final MachineRegistry machineRegistry;
-
-    public SccCondensedSolver(RecipeGraph graph, SourceManager sourceManager, MachineRegistry machineRegistry) {
-        this.graph = graph;
-        this.sourceManager = sourceManager;
-        this.machineRegistry = machineRegistry;
+    private SccCondensedSolver() {
     }
 
     private static boolean significantlyLower(double oldCost, double newCost, double convergenceThreshold) {
@@ -182,7 +175,7 @@ public final class SccCondensedSolver {
         return typeId != null && typeId.equals(GameRegistryManager.getRecipeTypeId(RecipeType.CRAFTING));
     }
 
-    public SolverResult solve() {
+    public static SolverResult solve(RecipeGraph graph, SourceManager sourceManager, MachineRegistry machineRegistry) {
         long startTime = System.currentTimeMillis();
         ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "🚀 Starting SCC/DAG solver...");
 
@@ -210,7 +203,7 @@ public final class SccCondensedSolver {
         );
     }
 
-    private void logFinalStatistics(CompiledModel m, Solution sol, long totalTime) {
+    private static void logFinalStatistics(CompiledModel m, Solution sol, long totalTime) {
         long finiteItems = 0, finiteFluids = 0;
         for (int n = 0; n < m.nodeCount; n++) {
             if (Double.isInfinite(sol.costs[n])) continue;
@@ -228,7 +221,7 @@ public final class SccCondensedSolver {
         ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "🔁 Fixpoint iterations: {}", sol.fixpointIterations);
     }
 
-    private Solution solveCompiled(CompiledModel m) {
+    private static Solution solveCompiled(CompiledModel m) {
         double convergenceThreshold = ComplexityConfig.CONVERGENCE_THRESHOLD.get();
         int maxIterations = ComplexityConfig.MAX_ITERATIONS.get();
 
@@ -246,12 +239,11 @@ public final class SccCondensedSolver {
         for (int c = 0; c < componentCount; c++)
             componentFormulasStart[c + 1] = componentFormulasStart[c] + componentFormulaCount[c];
         int[] componentFormulas = new int[m.formulaCount];
-        {
-            int[] cursor = componentFormulasStart.clone();
-            for (int f = 0; f < m.formulaCount; f++) {
-                int c = componentOf[m.formulaTarget[f]];
-                componentFormulas[cursor[c]++] = f;
-            }
+
+        int[] cursor = componentFormulasStart.clone();
+        for (int f = 0; f < m.formulaCount; f++) {
+            int c = componentOf[m.formulaTarget[f]];
+            componentFormulas[cursor[c]++] = f;
         }
 
         var formulaOrder = ComplexityComparators.formulaOrder(m.formulaTarget, m.formulaType);
@@ -316,7 +308,7 @@ public final class SccCondensedSolver {
         return sol;
     }
 
-    private MaterializedResult materialize(CompiledModel m, Solution sol) {
+    private static MaterializedResult materialize(CompiledModel m, Solution sol) {
         var itemComplexities = new Reference2DoubleOpenHashMap<Item>(m.itemCount);
         itemComplexities.defaultReturnValue(Double.POSITIVE_INFINITY);
         var optimalRecipes = new Reference2ObjectOpenHashMap<Item, RecipeNode>();

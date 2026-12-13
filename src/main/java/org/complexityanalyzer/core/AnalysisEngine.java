@@ -301,7 +301,7 @@ public class AnalysisEngine {
 
         if (isInterrupted()) return;
 
-        var solution = new SccCondensedSolver(currentGraph, currentSourceManager, this.machineRegistry).solve();
+        var solution = SccCondensedSolver.solve(currentGraph, currentSourceManager, this.machineRegistry);
 
         if (isInterrupted()) return;
 

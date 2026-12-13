@@ -42,51 +42,31 @@ public final class XxHash64 {
     }
 
     public static long hash(byte[] input, int off, int len, long seed) {
-        int end = off + len;
-        long h64;
-        int p = off;
+        int end = off + len, p = off;
+        long h64 = seed + P5;
 
         if (len >= 32) {
             int limit = end - 32;
             long[] v = {seed + P1 + P2, seed + P2, seed, seed - P1};
-            do {
-                for (int i = 0; i < 4; i++) {
-                    v[i] = round(v[i], LeBuf.readI64(input, p));
-                    p += 8;
-                }
-            } while (p <= limit);
-
+            while (p <= limit) for (int i = 0; i < 4; i++, p += 8) v[i] = round(v[i], LeBuf.readI64(input, p));
             h64 = 0;
             for (int i = 0; i < 4; i++) h64 += Long.rotateLeft(v[i], SHIFTS[i]);
             for (long val : v) h64 = mergeRound(h64, val);
-        } else {
-            h64 = seed + P5;
         }
 
         h64 += len;
-
-        while (p + 8 <= end) {
-            h64 ^= round(0, LeBuf.readI64(input, p));
-            h64 = Long.rotateLeft(h64, 27) * P1 + P4;
-            p += 8;
-        }
+        for (; p + 8 <= end; p += 8) h64 = Long.rotateLeft(h64 ^ round(0, LeBuf.readI64(input, p)), 27) * P1 + P4;
         if (p + 4 <= end) {
-            h64 ^= (LeBuf.readI32(input, p) & 0xFFFFFFFFL) * P1;
-            h64 = Long.rotateLeft(h64, 23) * P2 + P3;
+            h64 = Long.rotateLeft(h64 ^ (LeBuf.readI32(input, p) & 0xFFFFFFFFL) * P1, 23) * P2 + P3;
             p += 4;
         }
-        while (p < end) {
-            h64 ^= (input[p] & 0xFFL) * P5;
-            h64 = Long.rotateLeft(h64, 11) * P1;
-            p++;
-        }
+        for (; p < end; p++) h64 = Long.rotateLeft(h64 ^ (input[p] & 0xFFL) * P5, 11) * P1;
 
         h64 ^= h64 >>> 33;
         h64 *= P2;
         h64 ^= h64 >>> 29;
         h64 *= P3;
-        h64 ^= h64 >>> 32;
-        return h64;
+        return h64 ^ (h64 >>> 32);
     }
 
     private static long round(long acc, long input) {

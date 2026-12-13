@@ -68,41 +68,34 @@ public class DepthAnalyzer {
         if (!visiting.add(item)) return 0;
 
         try (var ignored = Scope.of(() -> visiting.remove(item))) {
-            var recipeToFollow = getRecipeToFollow(item);
-            if (recipeToFollow == null) {
-                var source = sourceManager != null ? sourceManager.analyze(item) : null;
-                if (source != null && !source.getSourceItems().isEmpty()) {
-                    int maxSourceDepth = 0;
-                    boolean hasValidDeps = false;
-                    for (var entry : source.getSourceItems().reference2DoubleEntrySet()) {
-                        var dep = entry.getKey();
-                        if (dep == item) continue;
-                        int depDepth = getDepth(dep);
-                        maxSourceDepth = Math.max(maxSourceDepth, depDepth);
-                        hasValidDeps = true;
-                    }
-                    if (hasValidDeps) {
-                        int depthVal = 1 + maxSourceDepth;
-                        cache.put(item, depthVal);
-                        return depthVal;
-                    }
-                }
-                cache.put(item, 0);
-                return 0;
-            }
-
-            int maxIngredientDepth = 0;
-
-            for (var slot : recipeToFollow.getIngredients()) {
-                int slotDepth = calculateSlotDepth(slot);
-                if (slotDepth > maxIngredientDepth) maxIngredientDepth = slotDepth;
-            }
-
-            int finalDepth = 1 + maxIngredientDepth;
-
-            cache.put(item, finalDepth);
-            return finalDepth;
+            int depth = computeDepth(item);
+            cache.put(item, depth);
+            return depth;
         }
+    }
+
+    private int computeDepth(Item item) {
+        var recipe = getRecipeToFollow(item);
+        if (recipe == null) return calculateSourceDepth(item);
+        int maxDepth = 0;
+        for (var slot : recipe.getIngredients()) maxDepth = Math.max(maxDepth, calculateSlotDepth(slot));
+        return 1 + maxDepth;
+    }
+
+    private int calculateSourceDepth(Item item) {
+        if (sourceManager == null) return 0;
+        var source = sourceManager.analyze(item);
+        if (source == null || source.getSourceItems().isEmpty()) return 0;
+
+        int maxDepth = 0;
+        boolean hasDeps = false;
+        for (var entry : source.getSourceItems().reference2DoubleEntrySet()) {
+            var dep = entry.getKey();
+            if (dep == item) continue;
+            maxDepth = Math.max(maxDepth, getDepth(dep));
+            hasDeps = true;
+        }
+        return hasDeps ? 1 + maxDepth : 0;
     }
 
     private int calculateSlotDepth(IngredientSlot slot) {
@@ -141,11 +134,7 @@ public class DepthAnalyzer {
     private boolean hasFiniteBaseSource(Item item) {
         if (sourceManager == null) return false;
         var data = sourceManager.analyze(item);
-        return data != null && !isUnobtainable(data);
-    }
-
-    private boolean isUnobtainable(BaseResourceData data) {
-        if (data == null || Double.isInfinite(data.getBaseFactor())) return true;
-        return data.getSourceType() == BaseResourceData.ResourceSourceType.UNOBTAINABLE;
+        if (data == null || Double.isInfinite(data.getBaseFactor())) return false;
+        return data.getSourceType() != BaseResourceData.ResourceSourceType.UNOBTAINABLE;
     }
 }

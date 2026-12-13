@@ -70,26 +70,11 @@ public class ComplexityCalculator {
     }
 
     private ItemComplexity buildComplexityResult(Item item) {
-        double complexity;
-
-        if (solverResult.optimalComplexities().containsKey(item)) {
-            complexity = solverResult.optimalComplexities().getDouble(item);
-        } else {
-            complexity = sourceManager.getBaseFactor(item);
-        }
-
+        var complexities = solverResult.optimalComplexities();
+        var complexity = complexities.containsKey(item) ? complexities.getDouble(item) : sourceManager.getBaseFactor(item);
         if (Double.isInfinite(complexity) || complexity < 0) complexity = -1.0;
         var optimalRecipe = solverResult.optimalRecipes().get(item);
-
-        int ingredients = 0;
-        if (optimalRecipe != null) {
-            ingredients = optimalRecipe.getTotalIngredientCount();
-        } else {
-            var baseData = sourceManager.analyze(item);
-            if (baseData != null) for (var entry : baseData.getSourceItems().reference2DoubleEntrySet()) {
-                if (entry.getKey() != item) ingredients += (int) entry.getDoubleValue();
-            }
-        }
+        var ingredients = optimalRecipe != null ? optimalRecipe.getTotalIngredientCount() : countSourceIngredients(item);
 
         return new ItemComplexity.Builder(item)
                 .complexity(complexity)
@@ -98,5 +83,16 @@ public class ComplexityCalculator {
                 .hasRecipe(graph.hasRecipe(item))
                 .optimalRecipe(optimalRecipe)
                 .build();
+    }
+
+    private int countSourceIngredients(Item item) {
+        var baseData = sourceManager.analyze(item);
+        if (baseData == null) return 0;
+
+        int ingredients = 0;
+        for (var entry : baseData.getSourceItems().reference2DoubleEntrySet()) {
+            if (entry.getKey() != item) ingredients += (int) entry.getDoubleValue();
+        }
+        return ingredients;
     }
 }

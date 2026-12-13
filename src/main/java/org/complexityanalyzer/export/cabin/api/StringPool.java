@@ -47,15 +47,12 @@ public final class StringPool {
         if (s == null) return EMPTY;
         int existing = index.getInt(s);
         if (existing >= 0) return existing;
-
         byte[] data = s.getBytes(StandardCharsets.UTF_8);
-        if (data.length > MAX_LEN) {
-            String surrogate = oversizedSurrogate(data);
-            int surExisting = index.getInt(surrogate);
-            if (surExisting >= 0) return surExisting;
-            return add(surrogate, surrogate.getBytes(StandardCharsets.UTF_8));
-        }
-        return add(s, data);
+        if (data.length <= MAX_LEN) return add(s, data);
+        String surrogate = oversizedSurrogate(data);
+        int surExisting = index.getInt(surrogate);
+        if (surExisting >= 0) return surExisting;
+        return add(surrogate, surrogate.getBytes(StandardCharsets.UTF_8));
     }
 
     private int add(String key, byte[] data) {

@@ -115,32 +115,26 @@ public class SourceManager {
 
     @Nullable
     private BaseResourceData performAnalysis(Item item) {
-        var engine = AnalysisEngine.getInstance();
-        var graph = engine != null ? engine.getGraph() : null;
-
+        BaseResourceData bestData = null;
         var bestFactor = Double.POSITIVE_INFINITY;
-        var bestData = (BaseResourceData) null;
-
         for (var source : sources) {
             if (!source.canProvide(item)) continue;
-
             var data = source.analyze(item);
-            if (data != null) if (bestData == null || data.getBaseFactor() < bestFactor) {
-                bestFactor = data.getBaseFactor();
-                bestData = data;
-            }
+            if (data == null) continue;
+            var factor = data.getBaseFactor();
+            if (bestData != null && !(factor < bestFactor)) continue;
+            bestFactor = factor;
+            bestData = data;
         }
-
-        var candidate = bestData;
-
-        if (candidate != null && graph != null && graph.hasRecipe(item)) {
-            var unusable = Double.isInfinite(candidate.getBaseFactor()) ||
-                    candidate.getSourceType() == BaseResourceData.ResourceSourceType.UNOBTAINABLE;
-
-            if (unusable) for (var r : graph.getRecipes(item)) if (!r.isBaseRecipe()) return null;
-        }
-
-        return candidate;
+        if (bestData == null) return null;
+        var usable = !Double.isInfinite(bestFactor) && bestData.getSourceType() != BaseResourceData.ResourceSourceType.UNOBTAINABLE;
+        if (usable) return bestData;
+        var engine = AnalysisEngine.getInstance();
+        if (engine == null) return bestData;
+        var graph = engine.getGraph();
+        if (graph == null || !graph.hasRecipe(item)) return bestData;
+        for (var recipe : graph.getRecipes(item)) if (!recipe.isBaseRecipe()) return null;
+        return bestData;
     }
 
     public ObjectList<BaseResourceData> findAllSources(Item item) {
@@ -148,13 +142,12 @@ public class SourceManager {
 
         for (var source : sources) {
             if (!source.canProvide(item)) continue;
-
             if (source instanceof IMultiSourceProvider multiSource) {
                 results.addAll(multiSource.findAllSources(item));
-            } else {
-                var data = source.analyze(item);
-                if (data != null) results.add(data);
+                continue;
             }
+            var data = source.analyze(item);
+            if (data != null) results.add(data);
         }
 
         return results;

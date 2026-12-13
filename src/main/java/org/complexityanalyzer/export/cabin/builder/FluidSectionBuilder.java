@@ -43,61 +43,47 @@ public final class FluidSectionBuilder {
         int n = ctx.orderedFluids().size();
         var buf = new LeBuf(4 + n * CabinFormat.FLUID_RECORD_SIZE);
         buf.i32(n);
+        var graph = ctx.engine().getGraph();
+        var strings = ctx.strings();
+        var fluidComplexities = solverResult != null ? solverResult.optimalFluidComplexities() : null;
+
         for (int i = 0; i < n; i++) {
             var fluid = ctx.orderedFluids().get(i);
             var id = GameRegistryManager.getFluidId(fluid);
-            String idStr = id != null ? id.toString() : "minecraft:empty";
-            String displayName = FormatUtils.safeDisplayName(fluid);
 
             double complexity = -1.0;
             var category = ComplexityCategory.UNCALCULABLE;
-            int flags = 0;
-            int errorRef = ctx.strings().intern("not analyzed");
+            int flags = (fluid == Fluids.WATER || fluid == Fluids.LAVA) ? CabinFormat.FLUID_FLAG_IS_PROTECTED : 0;
+            String error = "not analyzed";
 
-            if (solverResult != null) {
-                if (solverResult.optimalFluidComplexities().containsKey(fluid)) {
-                    double rawComplexity = solverResult.optimalFluidComplexities().getDouble(fluid);
-                    complexity = rawComplexity;
-
-                    if (Double.isInfinite(complexity) || complexity < 0) complexity = -1.0;
-
-                    category = ComplexityCategory.fromComplexity(complexity);
-                    flags |= CabinFormat.FLUID_FLAG_IS_VALID;
-                    if (Double.isInfinite(rawComplexity)) flags |= CabinFormat.FLUID_FLAG_IS_INFINITE;
-
-                    errorRef = ctx.strings().intern("");
-                }
+            if (fluidComplexities != null && fluidComplexities.containsKey(fluid)) {
+                double raw = fluidComplexities.getDouble(fluid);
+                complexity = (Double.isInfinite(raw) || raw < 0) ? -1.0 : raw;
+                category = ComplexityCategory.fromComplexity(complexity);
+                flags |= CabinFormat.FLUID_FLAG_IS_VALID;
+                if (Double.isInfinite(raw)) flags |= CabinFormat.FLUID_FLAG_IS_INFINITE;
+                error = "";
             }
 
-            if (ctx.engine().getGraph() != null) {
-                if (ctx.engine().getGraph().hasFluidRecipe(fluid)) {
-                    flags |= CabinFormat.FLUID_FLAG_HAS_RECIPE;
-                } else {
-                    flags |= CabinFormat.FLUID_FLAG_NO_RECIPE_RESULT;
-                }
+            int usageCount = 0;
+            if (graph != null) {
+                flags |= graph.hasFluidRecipe(fluid) ? CabinFormat.FLUID_FLAG_HAS_RECIPE : CabinFormat.FLUID_FLAG_NO_RECIPE_RESULT;
+                usageCount = graph.getFluidUsageCount(fluid);
             }
-
-            if (fluid == Fluids.WATER || fluid == Fluids.LAVA) flags |= CabinFormat.FLUID_FLAG_IS_PROTECTED;
-
-            int usageCount = ctx.engine().getGraph() != null ? ctx.engine().getGraph().getFluidUsageCount(fluid) : 0;
-            int idRef = ctx.strings().intern(idStr);
-            int nameRef = ctx.strings().intern(displayName);
-            int categoryRef = ctx.strings().intern(category.getDisplayName());
 
             int recordStart = buf.position();
-            buf.i32(idRef);
-            buf.i32(nameRef);
+            buf.i32(strings.intern(id != null ? id.toString() : "minecraft:empty"));
+            buf.i32(strings.intern(FormatUtils.safeDisplayName(fluid)));
             buf.f64(complexity);
             buf.i32(usageCount);
-            buf.i32(categoryRef);
+            buf.i32(strings.intern(category.getDisplayName()));
             buf.u8(category.ordinal());
             buf.u8(flags & 0xFF);
-            buf.i32(errorRef);
-            int recordEnd = buf.position();
-            int written = recordEnd - recordStart;
-            if (written != CabinFormat.FLUID_RECORD_SIZE) {
+            buf.i32(strings.intern(error));
+
+            int written = buf.position() - recordStart;
+            if (written != CabinFormat.FLUID_RECORD_SIZE)
                 throw new IllegalStateException("FLUID record size mismatch: " + written);
-            }
         }
         return buf.toByteArray();
     }
@@ -117,19 +103,18 @@ public final class FluidSectionBuilder {
 
         var registry = ctx.engine().getMachineRegistry();
         var solverResult = ctx.engine().getSolverResult();
+        var optimalRecipes = solverResult != null ? solverResult.optimalFluidRecipes() : null;
 
         for (int i = 0; i < n; i++) {
             var fluid = ctx.orderedFluids().get(i);
             var recipes = graph.getFluidRecipes(fluid);
             if (recipes.isEmpty()) continue;
 
-            if (solverResult != null) {
-                var optimalFluidRecipe = solverResult.optimalFluidRecipes().get(fluid);
-                if (optimalFluidRecipe != null) {
-                    var mutableRecipes = new ObjectArrayList<>(recipes);
-                    RecipeSectionBuilder.sortOptimalFirst(mutableRecipes, optimalFluidRecipe);
-                    recipes = mutableRecipes;
-                }
+            var optimal = optimalRecipes != null ? optimalRecipes.get(fluid) : null;
+            if (optimal != null) {
+                var sorted = new ObjectArrayList<>(recipes);
+                RecipeSectionBuilder.sortOptimalFirst(sorted, optimal);
+                recipes = sorted;
             }
 
             firstOffset[i] = out.position();

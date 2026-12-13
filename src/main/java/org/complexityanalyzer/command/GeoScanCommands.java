@@ -242,20 +242,19 @@ public final class GeoScanCommands {
         }
 
         var tooltip = buildBiomeTooltip(session);
-        if (tooltip != null) {
-            output.sendEmptyLine(source);
+        if (tooltip == null) return;
+        output.sendEmptyLine(source);
 
-            var hoverText = Component.translatable("complexityanalyzer.command.geoscan.hover_details").withStyle(style -> style
-                    .withColor(DARK_AQUA)
-                    .withItalic(true)
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip)));
+        var hoverText = Component.translatable("complexityanalyzer.command.geoscan.hover_details").withStyle(style -> style
+                .withColor(DARK_AQUA)
+                .withItalic(true)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip)));
 
-            var biomeStatus = Component.translatable("complexityanalyzer.command.geoscan.biome_details")
-                    .withStyle(AQUA)
-                    .append(" ").append(hoverText);
+        var biomeStatus = Component.translatable("complexityanalyzer.command.geoscan.biome_details")
+                .withStyle(AQUA)
+                .append(" ").append(hoverText);
 
-            output.sendInfo(source, biomeStatus);
-        }
+        output.sendInfo(source, biomeStatus);
     }
 
     private static @Nullable MutableComponent buildBiomeTooltip(ScanSession session) {

@@ -140,8 +140,10 @@ public final class ViewerWatcher {
     private static void registerDirectory(Path directory, Object2ObjectOpenHashMap<Path, WatchKey> directoryKeys, WatchService watchService) {
         var normalizedDirectory = normalize(directory);
         var existingKey = directoryKeys.get(normalizedDirectory);
-        if (existingKey != null && existingKey.isValid()) return;
-        if (existingKey != null) directoryKeys.remove(normalizedDirectory);
+        if (existingKey != null) {
+            if (existingKey.isValid()) return;
+            directoryKeys.remove(normalizedDirectory);
+        }
 
         try {
             var key = normalizedDirectory.register(watchService, WATCH_EVENT_KINDS);

@@ -50,16 +50,14 @@ public class MsptTracker {
 
         if (isThrottled.get()) {
             float avgMspt = getAverageMspt();
-            if (avgMspt < resumeThreshold) {
-                isThrottled.set(false);
-                logThrottleChange(false, avgMspt);
-            }
-        } else {
-            if (currentMspt > msptLimit) {
-                isThrottled.set(true);
-                logThrottleChange(true, currentMspt);
-            }
+            if (avgMspt >= resumeThreshold) return;
+            isThrottled.set(false);
+            logThrottleChange(false, avgMspt);
+            return;
         }
+        if (currentMspt <= msptLimit) return;
+        isThrottled.set(true);
+        logThrottleChange(true, currentMspt);
     }
 
     public boolean isThrottled() {
@@ -96,9 +94,10 @@ public class MsptTracker {
         if (now - lastLogTime < LOG_COOLDOWN_MS) return;
         lastLogTime = now;
 
-        if (throttled)
+        if (throttled) {
             ComplexityAnalyzer.LOGGER.info(GEO_SCAN_EMERGENCY, "Scan PAUSED — {} > limit {}", avgMspt, msptLimit);
-        else
-            ComplexityAnalyzer.LOGGER.info(GEO_SCAN_EMERGENCY, "Scan RESUMED — {} < threshold {}", avgMspt, resumeThreshold);
+            return;
+        }
+        ComplexityAnalyzer.LOGGER.info(GEO_SCAN_EMERGENCY, "Scan RESUMED — {} < threshold {}", avgMspt, resumeThreshold);
     }
 }

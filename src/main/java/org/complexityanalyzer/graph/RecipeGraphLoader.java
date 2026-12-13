@@ -19,7 +19,6 @@
 package org.complexityanalyzer.graph;
 
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.LevelResource;
 import org.complexityanalyzer.ComplexityAnalyzer;
 import org.complexityanalyzer.cache.RecipeGraphCache;
 import org.complexityanalyzer.config.ComplexityConfig;
@@ -45,7 +44,7 @@ public final class RecipeGraphLoader {
         }
 
         var graph = new RecipeGraph();
-        new RegistryHarvestService().harvestInto(graph, level, level.getServer().getWorldPath(LevelResource.ROOT));
+        new RegistryHarvestService().harvestInto(graph, level);
         if (file != null) cache.save(graph, file, fp, level);
         return graph;
     }

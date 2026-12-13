@@ -41,7 +41,6 @@ import org.complexityanalyzer.harvest.inspector.RecipeMetadata;
 import org.complexityanalyzer.util.FileManager;
 import org.complexityanalyzer.util.ItemStackIdentity;
 
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -62,7 +61,6 @@ public final class FullDebugTracePipeline {
         }
     }
 
-    private final Path worldDir;
     private final StringBuilder buffer;
     private final Map<String, Integer> recipeTypeStats;
     private final Map<String, Integer> rejectReasons;
@@ -71,17 +69,16 @@ public final class FullDebugTracePipeline {
     private int rejectedCount;
     private int failedCount;
 
-    public FullDebugTracePipeline(Path worldDir) {
-        this.worldDir = worldDir;
+    public FullDebugTracePipeline() {
         if (DEBUG_ENABLED) {
             this.buffer = new StringBuilder(1024 * 1024);
             this.recipeTypeStats = new LinkedHashMap<>();
             this.rejectReasons = new LinkedHashMap<>();
-        } else {
-            this.buffer = null;
-            this.recipeTypeStats = null;
-            this.rejectReasons = null;
+            return;
         }
+        this.buffer = null;
+        this.recipeTypeStats = null;
+        this.rejectReasons = null;
     }
 
     private static String hexIdentity(Object obj) {
@@ -181,7 +178,7 @@ public final class FullDebugTracePipeline {
         }
     }
 
-    public void flush() {
+    public void flush(Level level) {
         if (!DEBUG_ENABLED || buffer == null) return;
         buffer.append('\n').append(SEP).append('\n');
         buffer.append("FINAL STATISTICS\n");
@@ -208,7 +205,7 @@ public final class FullDebugTracePipeline {
         }
 
         try {
-            var file = FileManager.resolve(worldDir, "runtime_harvest.txt");
+            var file = FileManager.resolve(level.getServer(), "runtime_harvest.txt");
             FileManager.writeStringAtomic(file, buffer.toString());
             ComplexityAnalyzer.LOGGER.info(HARVEST_DEBUG_TRACE, "Written {} recipes trace to {}", totalRecipes, file);
         } catch (Throwable t) {

@@ -79,13 +79,8 @@ public final class FileManager {
 
     public static @NotNull Path resolve(@NotNull MinecraftServer server, @Nullable String... relativePath) {
         requireNonNull(server, "MinecraftServer cannot be null for resolving path");
-        return resolve(server.getWorldPath(ROOT), relativePath);
-    }
 
-    public static @NotNull Path resolve(@NotNull Path worldRoot, @Nullable String... relativePath) {
-        requireNonNull(worldRoot, "worldRoot cannot be null");
-
-        var baseDir = worldRoot.resolve("data").resolve(ComplexityAnalyzer.MODID).toAbsolutePath().normalize();
+        var baseDir = server.getWorldPath(ROOT).resolve("data").resolve(ComplexityAnalyzer.MODID).toAbsolutePath().normalize();
         var path = baseDir;
 
         if (relativePath != null) for (var element : relativePath) {

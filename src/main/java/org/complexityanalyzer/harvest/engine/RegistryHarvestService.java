@@ -26,8 +26,6 @@ import org.complexityanalyzer.graph.RecipeGraph;
 import org.complexityanalyzer.harvest.debug.FullDebugTracePipeline;
 import org.jetbrains.annotations.NotNull;
 
-import java.nio.file.Path;
-
 import static org.complexityanalyzer.util.LogMarkers.REGISTRY_HARVEST_SERVICE;
 
 public final class RegistryHarvestService {
@@ -47,7 +45,7 @@ public final class RegistryHarvestService {
         return mins > 0 ? "%dm %ds".formatted(mins, secs) : "%ds".formatted(secs);
     }
 
-    public void harvestInto(RecipeGraph graph, Level level, Path worldDir) {
+    public void harvestInto(RecipeGraph graph, Level level) {
         if (graph == null || level == null) return;
 
         harvester.clearCaches();
@@ -60,7 +58,7 @@ public final class RegistryHarvestService {
         int failed = 0;
 
         var knownRecipeIds = new ObjectOpenHashSet<ResourceLocation>(totalRecipes);
-        var debugTrace = new FullDebugTracePipeline(worldDir);
+        var debugTrace = new FullDebugTracePipeline();
 
         ComplexityAnalyzer.LOGGER.info(REGISTRY_HARVEST_SERVICE, "Starting runtime recipe scan (Total: {} recipes)...", totalRecipes);
         long startTime = System.currentTimeMillis();
@@ -98,7 +96,7 @@ public final class RegistryHarvestService {
             }
         }
 
-        debugTrace.flush();
+        debugTrace.flush(level);
         DynamicRecipeHarvester.harvest(graph, level, knownRecipeIds);
         harvester.clearCaches();
 

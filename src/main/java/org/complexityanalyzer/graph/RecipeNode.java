@@ -250,31 +250,29 @@ public class RecipeNode {
     @Override
     public int hashCode() {
         int h = cachedHashCode;
-        if (h == 0) {
-            int result = resultItem.hashCode();
-            result = 31 * result + (recipeType != null ? recipeType.hashCode() : 0);
-            result = 31 * result + resultCount;
-            result = 31 * result + (isPlaceholder ? 1 : 0);
-            result = 31 * result + (placeholderId != null ? placeholderId.hashCode() : 0);
-            result = 31 * result + ingredients.hashCode();
-            result = 31 * result + fluidIngredients.hashCode();
+        if (!(h == 0)) return h;
+        int result = resultItem.hashCode();
+        result = 31 * result + (recipeType != null ? recipeType.hashCode() : 0);
+        result = 31 * result + resultCount;
+        result = 31 * result + (isPlaceholder ? 1 : 0);
+        result = 31 * result + (placeholderId != null ? placeholderId.hashCode() : 0);
+        result = 31 * result + ingredients.hashCode();
+        result = 31 * result + fluidIngredients.hashCode();
 
-            int outputsHash = 1;
-            for (var s : itemOutputs) outputsHash = 31 * outputsHash + ItemStackIdentity.hashItemDataAndCount(s);
-            result = 31 * result + outputsHash;
+        int outputsHash = 1;
+        for (var s : itemOutputs) outputsHash = 31 * outputsHash + ItemStackIdentity.hashItemDataAndCount(s);
+        result = 31 * result + outputsHash;
 
-            int fluidOutputsHash = 1;
-            for (var stack : fluidOutputs) {
-                int stackHash = (stack == null || stack.isEmpty()) ? 0 : (stack.getFluid().hashCode() * 31 + stack.getAmount());
-                fluidOutputsHash = 31 * fluidOutputsHash + stackHash;
-            }
-            result = 31 * result + fluidOutputsHash;
-
-            if (result == 0) result = 1;
-            cachedHashCode = result;
-            return result;
+        int fluidOutputsHash = 1;
+        for (var stack : fluidOutputs) {
+            int stackHash = (stack == null || stack.isEmpty()) ? 0 : (stack.getFluid().hashCode() * 31 + stack.getAmount());
+            fluidOutputsHash = 31 * fluidOutputsHash + stackHash;
         }
-        return h;
+        result = 31 * result + fluidOutputsHash;
+
+        if (result == 0) result = 1;
+        cachedHashCode = result;
+        return result;
     }
 
     @Override
@@ -342,12 +340,11 @@ public class RecipeNode {
         }
 
         public RecipeNode build() {
-            if (this.resultCount == 0 && !itemOutputs.isEmpty()) {
+            if (this.resultCount == 0) {
                 int sum = 0;
                 for (var s : itemOutputs) if (s.getItem().equals(resultItem)) sum += s.getCount();
-                this.resultCount = sum;
+                this.resultCount = Math.max(sum, 1);
             }
-            if (this.resultCount == 0) this.resultCount = 1;
             return new RecipeNode(this);
         }
     }

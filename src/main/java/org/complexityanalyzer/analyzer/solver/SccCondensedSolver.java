@@ -56,6 +56,34 @@ public final class SccCondensedSolver {
     private SccCondensedSolver() {
     }
 
+    public static SolverResult solve(RecipeGraph graph, SourceManager sourceManager, MachineRegistry machineRegistry) {
+        long startTime = System.currentTimeMillis();
+        ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "🚀 Starting SCC/DAG solver...");
+
+        var compiled = new CompileBuilder(graph, sourceManager, machineRegistry).build();
+        ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "📐 IR compiled: {} nodes ({} items, {} fluids), {} formulas, {} edges",
+                compiled.nodeCount, compiled.itemCount, compiled.fluidCount,
+                compiled.formulaCount, compiled.adjNode.length);
+
+        var solution = solveCompiled(compiled);
+        ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "🌀 Solved {} components ({} cyclic) in {} fixpoint iterations",
+                solution.componentCount, solution.cyclicComponents, solution.fixpointIterations);
+
+        var materialized = materialize(compiled, solution);
+        long totalTime = System.currentTimeMillis() - startTime;
+        logFinalStatistics(compiled, solution, totalTime);
+
+        return new SolverResult(
+                materialized.optimalComplexities(),
+                materialized.optimalRecipes(),
+                materialized.optimalFluidComplexities(),
+                materialized.optimalFluidRecipes(),
+                solution.fixpointIterations,
+                totalTime,
+                true
+        );
+    }
+
     private static boolean significantlyLower(double oldCost, double newCost, double convergenceThreshold) {
         if (Double.isInfinite(oldCost)) return !Double.isInfinite(newCost);
         if (Double.isInfinite(newCost) || newCost >= oldCost) return false;
@@ -175,34 +203,6 @@ public final class SccCondensedSolver {
         return typeId != null && typeId.equals(GameRegistryManager.getRecipeTypeId(RecipeType.CRAFTING));
     }
 
-    public static SolverResult solve(RecipeGraph graph, SourceManager sourceManager, MachineRegistry machineRegistry) {
-        long startTime = System.currentTimeMillis();
-        ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "🚀 Starting SCC/DAG solver...");
-
-        var compiled = new CompileBuilder(graph, sourceManager, machineRegistry).build();
-        ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "📐 IR compiled: {} nodes ({} items, {} fluids), {} formulas, {} edges",
-                compiled.nodeCount, compiled.itemCount, compiled.fluidCount,
-                compiled.formulaCount, compiled.adjNode.length);
-
-        var solution = solveCompiled(compiled);
-        ComplexityAnalyzer.LOGGER.info(SCC_DAG_SOLVER, "🌀 Solved {} components ({} cyclic) in {} fixpoint iterations",
-                solution.componentCount, solution.cyclicComponents, solution.fixpointIterations);
-
-        var materialized = materialize(compiled, solution);
-        long totalTime = System.currentTimeMillis() - startTime;
-        logFinalStatistics(compiled, solution, totalTime);
-
-        return new SolverResult(
-                materialized.optimalComplexities(),
-                materialized.optimalRecipes(),
-                materialized.optimalFluidComplexities(),
-                materialized.optimalFluidRecipes(),
-                solution.fixpointIterations,
-                totalTime,
-                true
-        );
-    }
-
     private static void logFinalStatistics(CompiledModel m, Solution sol, long totalTime) {
         long finiteItems = 0, finiteFluids = 0;
         for (int n = 0; n < m.nodeCount; n++) {
@@ -255,8 +255,7 @@ public final class SccCondensedSolver {
         int totalFixpointIterations = 0, cyclicComponents = 0;
 
         for (int c = componentCount - 1; c >= 0; c--) {
-            int fStart = componentFormulasStart[c];
-            int fEnd = componentFormulasStart[c + 1];
+            int fStart = componentFormulasStart[c], fEnd = componentFormulasStart[c + 1];
             if (fStart == fEnd) continue;
 
             if (componentSize[c] > 1) cyclicComponents++;
@@ -856,10 +855,7 @@ public final class SccCondensedSolver {
             for (int i = 0; i < n; i++) adjStart[i + 1] += adjStart[i];
             int[] adjNode = new int[edgeCount];
             int[] cursor = Arrays.copyOf(adjStart, n);
-            for (int e = 0; e < edgeCount; e++) {
-                int src = edgeFrom.getInt(e);
-                adjNode[cursor[src]++] = edgeTo.getInt(e);
-            }
+            for (int e = 0; e < edgeCount; e++) adjNode[cursor[edgeFrom.getInt(e)]++] = edgeTo.getInt(e);
 
             var m = new CompiledModel();
             m.nodeCount = n;

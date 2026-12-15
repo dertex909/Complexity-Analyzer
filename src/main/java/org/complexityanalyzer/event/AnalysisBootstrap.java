@@ -41,14 +41,13 @@ public class AnalysisBootstrap {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         ServerLanguage.init();
-        var server = event.getServer();
         GameRegistryManager.initialize();
         var engine = AnalysisEngine.getInstance();
         ComplexityAnalyzerAPI.Holder.install(new ComplexityAnalyzerAPIImpl(engine));
 
         ComplexityAnalyzer.LOGGER.info(ANALYSIS_BOOTSTRAP, "Server started, initializing Complexity Analyzer...");
         // Я ни дня не проживу. Не сказавши пу-пу-пу.
-        engine.initializeAsync(server.overworld(), () -> ComplexityAnalyzer.LOGGER.info(ANALYSIS_BOOTSTRAP, "✅ Analysis engine initialization complete."));
+        engine.initializeAsync(event.getServer().overworld(), () -> ComplexityAnalyzer.LOGGER.info(ANALYSIS_BOOTSTRAP, "✅ Analysis engine initialization complete."));
     }
 
     @SubscribeEvent
